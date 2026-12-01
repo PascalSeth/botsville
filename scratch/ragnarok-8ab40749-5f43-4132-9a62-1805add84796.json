@@ -1,0 +1,2609 @@
+{
+  "id": "8ab40749-5f43-4132-9a62-1805add84796",
+  "seasonId": "04095097-e73c-463e-8f5b-c2c3c883201a",
+  "name": "BOTSVILLE SEASON 3",
+  "subtitle": "RAGNAROK",
+  "description": null,
+  "format": "GROUP_STAGE",
+  "location": "Online",
+  "isOnline": true,
+  "date": "2026-11-27T21:00:00.000Z",
+  "registrationDeadline": "2026-11-22T00:00:00.000Z",
+  "slots": 16,
+  "filled": 14,
+  "status": "CLOSED",
+  "phase": null,
+  "color": null,
+  "tags": [],
+  "heroImage": null,
+  "banner": "https://dhsfknqqldrfztywhmsq.supabase.co/storage/v1/object/public/images/tournaments/463fe26a-0e33-43d2-91cb-297f022f8b64/1794338912168-t2uqmr-tournaments.png",
+  "rules": [],
+  "prizePool": null,
+  "numGroups": 1,
+  "teamsPerGroup": 14,
+  "matchesPerTeam": 13,
+  "matchesBeforeBracket": 91,
+  "roundRobinLegs": 1,
+  "drawMode": "RANDOM",
+  "playDaysPerWeek": [
+    0,
+    1,
+    3,
+    5,
+    6
+  ],
+  "matchesPerDay": 7,
+  "pointSystem": "STANDARD",
+  "tiebreakerSequence": [],
+  "defaultBestOf": 3,
+  "createdAt": "2026-11-10T19:28:36.928Z",
+  "updatedAt": "2026-11-25T10:43:54.300Z",
+  "deletedAt": null,
+  "stages": [
+    {
+      "id": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+      "tournamentId": "8ab40749-5f43-4132-9a62-1805add84796",
+      "name": "Group stage",
+      "order": 1,
+      "stageType": "GROUP_STAGE",
+      "status": "UPCOMING",
+      "format": "GROUP_STAGE",
+      "defaultBestOf": 3,
+      "pointSystem": "STANDARD",
+      "tiebreakerSequence": [],
+      "numGroups": 1,
+      "teamsPerGroup": null,
+      "teamsAdvancingPerGroup": 8,
+      "swissRounds": null,
+      "swissQualifyAt": null,
+      "swissEliminateAt": null,
+      "seedingByesCount": 0,
+      "startsAt": "2026-11-27T21:00:00.000Z",
+      "endsAt": "2026-12-13T23:30:00.000Z",
+      "createdAt": "2026-11-10T19:28:36.928Z",
+      "updatedAt": "2026-11-25T10:43:51.022Z",
+      "rounds": [
+        {
+          "id": "cb60bc58-74e5-4305-bc24-88517e6d6293",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 1,
+          "displayName": "Round 1",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.228Z"
+        },
+        {
+          "id": "67671bef-729d-4d18-b6a7-47cfe23f4a84",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 2,
+          "displayName": "Round 2",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.360Z"
+        },
+        {
+          "id": "5b535107-6df8-4840-8849-41b0a9386a55",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 3,
+          "displayName": "Round 3",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.487Z"
+        },
+        {
+          "id": "209d7865-6616-4ee1-a07d-ec6c1f4db747",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 4,
+          "displayName": "Round 4",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.612Z"
+        },
+        {
+          "id": "e6e9549a-0267-4ef8-9825-d594c1a9f5ce",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 5,
+          "displayName": "Round 5",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.738Z"
+        },
+        {
+          "id": "370ae0dd-a933-493f-84fd-3990de06bbc2",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 6,
+          "displayName": "Round 6",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.867Z"
+        },
+        {
+          "id": "2352ee51-a84d-4353-8c43-90a796bb249d",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 7,
+          "displayName": "Round 7",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:52.996Z"
+        },
+        {
+          "id": "03e4a405-9242-4d01-9824-5b96db698e31",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 8,
+          "displayName": "Round 8",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:53.126Z"
+        },
+        {
+          "id": "c5ba1c17-8894-48da-af90-424db9cdd9e8",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 9,
+          "displayName": "Round 9",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:53.255Z"
+        },
+        {
+          "id": "3dcb3762-54dd-4d89-8260-39bcb0015d67",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 10,
+          "displayName": "Round 10",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:53.383Z"
+        },
+        {
+          "id": "4cb5180b-ffeb-4850-a5bd-80cb77f22c28",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 11,
+          "displayName": "Round 11",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:53.510Z"
+        },
+        {
+          "id": "2dfeb7c8-da4e-4048-8fdd-ed465de0fcb0",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 12,
+          "displayName": "Round 12",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:53.638Z"
+        },
+        {
+          "id": "02fbcecc-7f9a-4e2a-a2b5-569723c85946",
+          "stageId": "4ab1c3a6-7b2d-436f-8c1c-94a8bacbf64e",
+          "number": 13,
+          "displayName": "Round 13",
+          "bestOf": 3,
+          "startsAt": null,
+          "endsAt": null,
+          "createdAt": "2026-11-25T10:43:53.766Z"
+        }
+      ]
+    }
+  ],
+  "registrations": [
+    {
+      "id": "6ecb18a1-9515-4229-bfe2-6eac66894b65",
+      "teamId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "status": "APPROVED",
+      "seed": 6,
+      "isEliminated": false,
+      "team": {
+        "id": "0795ab0a-b176-4daa-882a-b055d54b2024",
+        "name": "Autobots Genesis",
+        "tag": "ATBG"
+      }
+    },
+    {
+      "id": "a78f880f-2fcb-4de7-9392-8a6a3567ac3e",
+      "teamId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "status": "APPROVED",
+      "seed": 8,
+      "isEliminated": false,
+      "team": {
+        "id": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+        "name": "Epitome",
+        "tag": "EPT"
+      }
+    },
+    {
+      "id": "ce4bf9e2-5df9-42bd-8035-1e6ed0d333b2",
+      "teamId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "status": "APPROVED",
+      "seed": 13,
+      "isEliminated": false,
+      "team": {
+        "id": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+        "name": "La Familia",
+        "tag": "FAM"
+      }
+    },
+    {
+      "id": "e13ade65-fbb6-47b1-a8c9-9024e391e65f",
+      "teamId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "status": "APPROVED",
+      "seed": 12,
+      "isEliminated": false,
+      "team": {
+        "id": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+        "name": "DiViNE GOONERS ",
+        "tag": "FATE"
+      }
+    },
+    {
+      "id": "3bb9189d-b4d7-4290-b07d-02491835ac31",
+      "teamId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "status": "APPROVED",
+      "seed": 3,
+      "isEliminated": false,
+      "team": {
+        "id": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+        "name": "RUUTZ ORIJIN",
+        "tag": "RTZ"
+      }
+    },
+    {
+      "id": "3d650064-afcd-4789-bd98-922a53e1e8d5",
+      "teamId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "status": "APPROVED",
+      "seed": 5,
+      "isEliminated": false,
+      "team": {
+        "id": "37505c68-8049-4f61-867f-ba7b2324c91a",
+        "name": "Valhalla",
+        "tag": "VHL"
+      }
+    },
+    {
+      "id": "cd1662eb-d472-4df8-a71f-165420730e68",
+      "teamId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "status": "APPROVED",
+      "seed": 7,
+      "isEliminated": false,
+      "team": {
+        "id": "3afd8383-c702-4215-8d12-e0a86634f374",
+        "name": "VELOCITY X",
+        "tag": "VCX"
+      }
+    },
+    {
+      "id": "1df9f1e0-3ffa-44e3-a307-751d51fb4cae",
+      "teamId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "status": "APPROVED",
+      "seed": 9,
+      "isEliminated": false,
+      "team": {
+        "id": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+        "name": "Ruutz orbit",
+        "tag": "RTZ0"
+      }
+    },
+    {
+      "id": "6ed114ac-fde9-40ad-8af0-bfb2ef17b154",
+      "teamId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "status": "APPROVED",
+      "seed": 10,
+      "isEliminated": false,
+      "team": {
+        "id": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+        "name": "XtremeX Esports",
+        "tag": "XTX"
+      }
+    },
+    {
+      "id": "28195704-9678-4a47-a496-8d33fde59555",
+      "teamId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "status": "APPROVED",
+      "seed": 4,
+      "isEliminated": false,
+      "team": {
+        "id": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+        "name": "PRIMELORDS ESPORTS",
+        "tag": "PLE"
+      }
+    },
+    {
+      "id": "4cd52309-44b6-4525-82d0-b7006b202d58",
+      "teamId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "status": "APPROVED",
+      "seed": 2,
+      "isEliminated": false,
+      "team": {
+        "id": "9940173b-24ed-4d25-8b13-1090846819f2",
+        "name": "Dark monarch",
+        "tag": "DXD"
+      }
+    },
+    {
+      "id": "49b93e63-8ec2-45be-b982-d38071511624",
+      "teamId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "status": "APPROVED",
+      "seed": 11,
+      "isEliminated": false,
+      "team": {
+        "id": "a711256f-d940-4ba5-af75-22cfd732d607",
+        "name": "Akatsuki",
+        "tag": "ATK"
+      }
+    },
+    {
+      "id": "9dd8a988-c309-4b0a-8773-1864dc3c5cb2",
+      "teamId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "status": "APPROVED",
+      "seed": 14,
+      "isEliminated": false,
+      "team": {
+        "id": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+        "name": "GPOW GAMING",
+        "tag": "GPOW"
+      }
+    },
+    {
+      "id": "7d5caa8e-0f34-45ed-b146-8cc87f1f29e0",
+      "teamId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "status": "APPROVED",
+      "seed": 1,
+      "isEliminated": false,
+      "team": {
+        "id": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+        "name": "Aura_233",
+        "tag": "A233"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "e1d46c8e-3533-4dba-af63-6e036e3cca7b",
+      "tournamentId": "8ab40749-5f43-4132-9a62-1805add84796",
+      "name": "Group A",
+      "description": null,
+      "createdAt": "2026-11-25T10:43:51.687Z",
+      "teams": [
+        {
+          "teamId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc"
+        },
+        {
+          "teamId": "3afd8383-c702-4215-8d12-e0a86634f374"
+        },
+        {
+          "teamId": "9940173b-24ed-4d25-8b13-1090846819f2"
+        },
+        {
+          "teamId": "b41a0501-3998-4a67-bdcc-e443b62fa259"
+        },
+        {
+          "teamId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a"
+        },
+        {
+          "teamId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6"
+        },
+        {
+          "teamId": "37505c68-8049-4f61-867f-ba7b2324c91a"
+        },
+        {
+          "teamId": "156573bf-b51e-4a61-94f9-d0bf62c84977"
+        },
+        {
+          "teamId": "0795ab0a-b176-4daa-882a-b055d54b2024"
+        },
+        {
+          "teamId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9"
+        },
+        {
+          "teamId": "a711256f-d940-4ba5-af75-22cfd732d607"
+        },
+        {
+          "teamId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0"
+        },
+        {
+          "teamId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e"
+        },
+        {
+          "teamId": "31dbb9b2-6877-4619-8179-138d430bb4f1"
+        }
+      ]
+    }
+  ],
+  "fixtureDraft": null,
+  "matches": [
+    {
+      "id": "1fefd2e9-efc5-4154-a9b4-71d668d515d1",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-11-27T21:00:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 0,
+      "scoreB": 2,
+      "stage": "Group Stage - Group A - Match 1",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "0afbc0d4-e664-4321-9eb0-cd8d32024060",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-11-27T21:25:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 0,
+      "scoreB": 2,
+      "stage": "Group Stage - Group A - Match 2",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "VELOCITY X"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "4390a96f-08b4-47de-a96d-7ec676ecc598",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-11-27T21:50:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 0,
+      "scoreB": 2,
+      "stage": "Group Stage - Group A - Match 3",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Dark monarch"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "9ce6f85b-8406-4d40-b1a2-65840ba006af",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-11-27T22:15:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 0,
+      "scoreB": 2,
+      "stage": "Group Stage - Group A - Match 4",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "GPOW GAMING"
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "88e07fb9-9eec-48f4-9c90-0bcd236d58a2",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-11-27T22:40:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 1,
+      "scoreB": 2,
+      "stage": "Group Stage - Group A - Match 5",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Aura_233"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "63df9eba-d155-479f-8e88-f4d04b839949",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-11-27T23:05:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 2,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 6",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Ruutz orbit"
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    },
+    {
+      "id": "300fa54e-b188-4453-95d3-6c02c0f240c5",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-11-27T23:30:00.000Z",
+      "status": "COMPLETED",
+      "scoreA": 2,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 7",
+      "bestOf": 3,
+      "round": 1,
+      "lobby": "LOBBY_A",
+      "playDay": 1,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Valhalla"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "a7236553-5c0a-414d-9a4f-75688c7924c4",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-11-28T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 8",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "4ff9dab4-6ab6-4a1b-b250-0d1c463b6e97",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-11-28T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 9",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "RUUTZ ORIJIN"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "da155423-fe48-42b0-a219-88168684f8e2",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-11-28T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 10",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "VELOCITY X"
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "a2fd5523-c7d3-45d6-a394-3fc457921ec6",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-11-28T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 11",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Dark monarch"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "6df26792-a9f6-41cf-935c-09e2c8a98912",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-11-28T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 12",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "GPOW GAMING"
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    },
+    {
+      "id": "12003562-f748-43f7-9d20-79b430db7484",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-11-28T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 13",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Aura_233"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "e4db5908-1c02-426d-ae46-9760f615de74",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-11-28T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 14",
+      "bestOf": 3,
+      "round": 2,
+      "lobby": "LOBBY_A",
+      "playDay": 2,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Ruutz orbit"
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "0767f85f-bbd1-4e29-b66b-143046fbf380",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-11-29T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 15",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "0a93f741-62bd-46bb-9a1a-8b941bf7dfb1",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-11-29T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 16",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "DiViNE GOONERS "
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "fd85b295-b6b6-42b3-a0e8-4955371fd7bb",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-11-29T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 17",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "RUUTZ ORIJIN"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "f35e16c8-e703-44f0-9be6-66ea8f3a02df",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-11-29T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 18",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "VELOCITY X"
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    },
+    {
+      "id": "c8e3cd26-ed96-401b-9906-6f402d29de5f",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-11-29T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 19",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Dark monarch"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "eded6bf3-20bf-44ed-a149-922491e885f7",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-11-29T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 20",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "GPOW GAMING"
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "e3734bdd-6efa-485e-9e12-7ffe8c9491de",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-11-29T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 21",
+      "bestOf": 3,
+      "round": 3,
+      "lobby": "LOBBY_A",
+      "playDay": 3,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Aura_233"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "7f615809-d1e5-4138-bbd2-00cf34496b6f",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-11-30T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 22",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "7b5d76c2-238b-4582-92c2-54429926af02",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-11-30T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 23",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "La Familia"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "0271f3f2-534e-411a-9aff-5c0e4a089178",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-11-30T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 24",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "DiViNE GOONERS "
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    },
+    {
+      "id": "694c2724-e496-450c-b40c-baee077ae402",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-11-30T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 25",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "RUUTZ ORIJIN"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "ff0f20c9-d75e-486c-8cf8-e4ad0520792f",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-11-30T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 26",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "VELOCITY X"
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "facebb38-9d7c-4efe-a178-14006539ba1a",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-11-30T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 27",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Dark monarch"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "73f8bc9b-32f8-4e19-970b-f780c50d705c",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-11-30T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 28",
+      "bestOf": 3,
+      "round": 4,
+      "lobby": "LOBBY_A",
+      "playDay": 4,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "GPOW GAMING"
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "920f7fdb-af21-4b49-bded-37a721567a7e",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-12-02T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 29",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "1e709a81-98dc-4a6b-a4f6-2f93a889ef2d",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-12-02T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 30",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Akatsuki"
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    },
+    {
+      "id": "41981e49-8594-4251-a86e-33bc600d6a3f",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-12-02T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 31",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "La Familia"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "fbe8d328-16f7-4fb1-8987-3eb730fe8bac",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-12-02T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 32",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "DiViNE GOONERS "
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "af39bc00-1d97-461f-af3d-a8e0b55d939d",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-12-02T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 33",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "RUUTZ ORIJIN"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "f86bcf39-f255-4065-b8fb-0ff974e884fe",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-12-02T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 34",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "VELOCITY X"
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "4c2cf5ca-12ef-47d2-ad3a-d12c4b76bca8",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-02T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 35",
+      "bestOf": 3,
+      "round": 5,
+      "lobby": "LOBBY_A",
+      "playDay": 5,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Dark monarch"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "7652c361-cfa0-421d-8ed1-739c95061595",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-12-04T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 36",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    },
+    {
+      "id": "59069ba3-b620-45ea-8434-8b5d940eabd8",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-12-04T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 37",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "XtremeX Esports"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "6a4b255b-1332-4690-8464-c05ff37f7068",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-12-04T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 38",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Akatsuki"
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "d1732134-5cae-4d32-9dff-e2db9c2ad4a4",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-12-04T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 39",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "La Familia"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "1383fe81-15cd-42aa-9756-b06c3df24aa6",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-12-04T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 40",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "DiViNE GOONERS "
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "b82633f4-249a-4aa8-8680-cf16ad7344a1",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-04T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 41",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "RUUTZ ORIJIN"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "511a6de9-e683-4ec6-b84d-37706ed0127a",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-04T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 42",
+      "bestOf": 3,
+      "round": 6,
+      "lobby": "LOBBY_A",
+      "playDay": 6,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "VELOCITY X"
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "8163d0b6-7b34-4d4d-818a-7f9b3dc73360",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "scheduledTime": "2026-12-05T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 43",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Epitome"
+      }
+    },
+    {
+      "id": "48b31761-6f9c-41d2-9d4c-7f003da72ebd",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-12-05T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 44",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Autobots Genesis"
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "ea189bce-72bc-4fab-a721-4be54fa26834",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-12-05T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 45",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "XtremeX Esports"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "bd3ef6fa-120c-486d-9cc1-2829db08e27c",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-12-05T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 46",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Akatsuki"
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "7becd668-b6a6-4128-b546-225a3452021b",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-05T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 47",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "La Familia"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "08e7623e-c502-4fb4-9fca-be8c89fc8016",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-05T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 48",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "DiViNE GOONERS "
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "4cfae301-b5a2-44f8-98d8-b82e631b2375",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-05T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 49",
+      "bestOf": 3,
+      "round": 7,
+      "lobby": "LOBBY_A",
+      "playDay": 7,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "RUUTZ ORIJIN"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "6f121d11-861d-4287-9ff9-42a56fafd9f6",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "scheduledTime": "2026-12-06T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 50",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Valhalla"
+      }
+    },
+    {
+      "id": "6ca891ed-87a8-4bed-8855-9557b9bccafd",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-12-06T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 51",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Epitome"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "29230ea1-eba7-45ce-9c10-7d1573aa73c1",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-12-06T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 52",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Autobots Genesis"
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "1b38628b-654d-4730-9879-e4dbebb7af5d",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-06T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 53",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "XtremeX Esports"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "ecd158a8-a71b-4357-a369-8f8a76f8c4c2",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-06T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 54",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Akatsuki"
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "76620be3-14d6-4c4b-8aa2-bb07d74438bf",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-06T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 55",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "La Familia"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "f1249337-ab64-4f0e-b560-48b9a16f9be6",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-12-06T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 56",
+      "bestOf": 3,
+      "round": 8,
+      "lobby": "LOBBY_A",
+      "playDay": 8,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "DiViNE GOONERS "
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "4a0cd05f-adc1-46d6-95a7-23b43bee9db5",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "scheduledTime": "2026-12-07T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 57",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Ruutz orbit"
+      }
+    },
+    {
+      "id": "d31b745f-9b97-4937-a5a4-8a57fb588671",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-12-07T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 58",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Valhalla"
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "f65dd8e6-c6b9-49b2-b6b9-8f4f559d81b2",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-07T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 59",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Epitome"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "4fd701b8-fee2-4738-b868-0595c78caf7c",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-07T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 60",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Autobots Genesis"
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "fe0a046a-c6b3-4d80-8ed7-7f2afce20baf",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-07T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 61",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "XtremeX Esports"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "14d04d75-cf9a-4a9f-8205-d16684b1096b",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-12-07T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 62",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Akatsuki"
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "ff0fc2a6-85a8-4cbd-bdf9-c6f1923358a5",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-12-07T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 63",
+      "bestOf": 3,
+      "round": 9,
+      "lobby": "LOBBY_A",
+      "playDay": 9,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "La Familia"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "ae49b92c-4905-4401-8e64-ff20dc4a0c07",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "scheduledTime": "2026-12-09T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 64",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Aura_233"
+      }
+    },
+    {
+      "id": "621059c9-17ea-426e-a9a9-4dda814a115b",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-09T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 65",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Ruutz orbit"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "44aa8527-bc90-41fc-b42d-218ceb742f7b",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-09T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 66",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Valhalla"
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "d61cdc5d-2364-4d66-bbde-ca99cdae5306",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-09T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 67",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Epitome"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "7a304ccb-b5ff-4b62-962f-d594960350a8",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-12-09T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 68",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Autobots Genesis"
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "5db8cc42-03c6-4e20-a1d1-d6a689ed2e90",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-12-09T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 69",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "XtremeX Esports"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "b33f84ba-664b-4bc4-b121-e9a1563e58a0",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-12-09T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 70",
+      "bestOf": 3,
+      "round": 10,
+      "lobby": "LOBBY_A",
+      "playDay": 10,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Akatsuki"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "116eb837-0c7f-4077-b013-4f87f7e07f2d",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "scheduledTime": "2026-12-11T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 71",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "GPOW GAMING"
+      }
+    },
+    {
+      "id": "04886b40-688f-4959-bd7d-9ad8444f3055",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-11T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 72",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Aura_233"
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "c8c28f6e-351d-408f-87df-1cfaa9456d12",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-11T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 73",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Ruutz orbit"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "810db7e5-a513-4f01-b3ee-b33930ada8dd",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-12-11T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 74",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Valhalla"
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "0060449c-f689-42c0-957e-b66f5f86e6f5",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-12-11T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 75",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Epitome"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "e6360f6f-cddd-4362-bd38-31f6347078ca",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-12-11T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 76",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Autobots Genesis"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "a0763652-b197-41e2-a3b1-52eac5b053f0",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-12-11T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 77",
+      "bestOf": 3,
+      "round": 11,
+      "lobby": "LOBBY_A",
+      "playDay": 11,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "XtremeX Esports"
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "3cf8761c-9183-4803-b9b8-098d2f290162",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "scheduledTime": "2026-12-12T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 78",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "Dark monarch"
+      }
+    },
+    {
+      "id": "17045a8a-0504-4269-9527-80295a54d4e1",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-12T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 79",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "GPOW GAMING"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "5806a64b-3b2a-44e1-9cea-68b6865bbac9",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-12-12T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 80",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Aura_233"
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "0a2cd8ef-785f-421d-8fc0-7384b41d3681",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-12-12T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 81",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Ruutz orbit"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "d15980aa-7c0b-4924-9cb7-1b7bc117aa62",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-12-12T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 82",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Valhalla"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "a412e75d-181f-40bf-93f1-e909a90fd7af",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-12-12T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 83",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Epitome"
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "f2fa3ef0-6ecb-4f65-b6ce-1364c775441d",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-12-12T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 84",
+      "bestOf": 3,
+      "round": 12,
+      "lobby": "LOBBY_A",
+      "playDay": 12,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Autobots Genesis"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "19bd760f-f721-4eb8-adec-a794fc7a501a",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "scheduledTime": "2026-12-13T21:00:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 85",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "PRIMELORDS ESPORTS"
+      },
+      "teamB": {
+        "name": "VELOCITY X"
+      }
+    },
+    {
+      "id": "9fd47658-55f7-41b8-b719-5426c38dbfa2",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "scheduledTime": "2026-12-13T21:25:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 86",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Dark monarch"
+      },
+      "teamB": {
+        "name": "RUUTZ ORIJIN"
+      }
+    },
+    {
+      "id": "6932b8b1-e202-42cc-909d-c81003753701",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "scheduledTime": "2026-12-13T21:50:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 87",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "GPOW GAMING"
+      },
+      "teamB": {
+        "name": "DiViNE GOONERS "
+      }
+    },
+    {
+      "id": "b011b6cb-2c93-4125-949c-5f029c4da310",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "scheduledTime": "2026-12-13T22:15:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 88",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Aura_233"
+      },
+      "teamB": {
+        "name": "La Familia"
+      }
+    },
+    {
+      "id": "6c14c33b-de59-4642-8be2-40bec773e43a",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "scheduledTime": "2026-12-13T22:40:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 89",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Ruutz orbit"
+      },
+      "teamB": {
+        "name": "Akatsuki"
+      }
+    },
+    {
+      "id": "077921be-209b-4957-8253-0820ba04d391",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "scheduledTime": "2026-12-13T23:05:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 90",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Valhalla"
+      },
+      "teamB": {
+        "name": "XtremeX Esports"
+      }
+    },
+    {
+      "id": "e77c296c-c05a-44f1-8ef0-1026b53a27bd",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "scheduledTime": "2026-12-13T23:30:00.000Z",
+      "status": "UPCOMING",
+      "scoreA": 0,
+      "scoreB": 0,
+      "stage": "Group Stage - Group A - Match 91",
+      "bestOf": 3,
+      "round": 13,
+      "lobby": "LOBBY_A",
+      "playDay": 13,
+      "bracketType": "GROUP_STAGE",
+      "winnerId": null,
+      "statsFinalized": false,
+      "streamUrl": null,
+      "teamA": {
+        "name": "Epitome"
+      },
+      "teamB": {
+        "name": "Autobots Genesis"
+      }
+    }
+  ]
+}

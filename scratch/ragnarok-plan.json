@@ -1,0 +1,1204 @@
+{
+  "tournamentId": "8ab40749-5f43-4132-9a62-1805add84796",
+  "source": "scratch/ragnarok-8ab40749-5f43-4132-9a62-1805add84796.json",
+  "startDate": "2026-11-30T20:00:00.000Z",
+  "lastMatch": "2026-12-18T22:00:00.000Z",
+  "dates": [
+    "2026-11-30",
+    "2026-12-02",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-09",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-16",
+    "2026-12-18"
+  ],
+  "exposure": [
+    {
+      "name": "Autobots Genesis",
+      "tag": "ATBG",
+      "featured": 3,
+      "at21": 1,
+      "at22": 2,
+      "days": [
+        2,
+        5,
+        11
+      ]
+    },
+    {
+      "name": "Epitome",
+      "tag": "EPT",
+      "featured": 3,
+      "at21": 1,
+      "at22": 2,
+      "days": [
+        3,
+        7,
+        10
+      ]
+    },
+    {
+      "name": "La Familia",
+      "tag": "FAM",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        4,
+        6,
+        11,
+        13
+      ]
+    },
+    {
+      "name": "DiViNE GOONERS",
+      "tag": "FATE",
+      "featured": 3,
+      "at21": 2,
+      "at22": 1,
+      "days": [
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "name": "RUUTZ ORIJIN",
+      "tag": "RTZ",
+      "featured": 3,
+      "at21": 2,
+      "at22": 1,
+      "days": [
+        1,
+        7,
+        11
+      ]
+    },
+    {
+      "name": "Valhalla",
+      "tag": "VHL",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        2,
+        4,
+        9,
+        11
+      ]
+    },
+    {
+      "name": "VELOCITY X",
+      "tag": "VCX",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        4,
+        7,
+        10,
+        12
+      ]
+    },
+    {
+      "name": "Ruutz orbit",
+      "tag": "RTZ0",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        2,
+        6,
+        9,
+        13
+      ]
+    },
+    {
+      "name": "XtremeX Esports",
+      "tag": "XTX",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        1,
+        4,
+        8,
+        10
+      ]
+    },
+    {
+      "name": "PRIMELORDS ESPORTS",
+      "tag": "PLE",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        1,
+        7,
+        9,
+        12
+      ]
+    },
+    {
+      "name": "Dark monarch",
+      "tag": "DXD",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        3,
+        5,
+        8,
+        12
+      ]
+    },
+    {
+      "name": "Akatsuki",
+      "tag": "ATK",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        3,
+        5,
+        8,
+        13
+      ]
+    },
+    {
+      "name": "GPOW GAMING",
+      "tag": "GPOW",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        2,
+        5,
+        8,
+        12
+      ]
+    },
+    {
+      "name": "Aura_233",
+      "tag": "A233",
+      "featured": 4,
+      "at21": 2,
+      "at22": 2,
+      "days": [
+        1,
+        6,
+        9,
+        13
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "id": "1fefd2e9-efc5-4154-a9b4-71d668d515d1",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-11-30T21:00:00.000Z"
+    },
+    {
+      "id": "0afbc0d4-e664-4321-9eb0-cd8d32024060",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "VELOCITY X",
+      "teamB": "DiViNE GOONERS",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-11-30T20:00:00.000Z"
+    },
+    {
+      "id": "4390a96f-08b4-47de-a96d-7ec676ecc598",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "Dark monarch",
+      "teamB": "La Familia",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-11-30T20:00:00.000Z"
+    },
+    {
+      "id": "9ce6f85b-8406-4d40-b1a2-65840ba006af",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "GPOW GAMING",
+      "teamB": "Akatsuki",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-11-30T20:00:00.000Z"
+    },
+    {
+      "id": "88e07fb9-9eec-48f4-9c90-0bcd236d58a2",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "Aura_233",
+      "teamB": "XtremeX Esports",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-11-30T22:00:00.000Z"
+    },
+    {
+      "id": "63df9eba-d155-479f-8e88-f4d04b839949",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "Ruutz orbit",
+      "teamB": "Autobots Genesis",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-11-30T20:00:00.000Z"
+    },
+    {
+      "id": "300fa54e-b188-4453-95d3-6c02c0f240c5",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "Valhalla",
+      "teamB": "Epitome",
+      "round": 1,
+      "playDay": 1,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-11-30T20:00:00.000Z"
+    },
+    {
+      "id": "a7236553-5c0a-414d-9a4f-75688c7924c4",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "DiViNE GOONERS",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-02T20:00:00.000Z"
+    },
+    {
+      "id": "4ff9dab4-6ab6-4a1b-b250-0d1c463b6e97",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "RUUTZ ORIJIN",
+      "teamB": "La Familia",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-02T20:00:00.000Z"
+    },
+    {
+      "id": "da155423-fe48-42b0-a219-88168684f8e2",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "VELOCITY X",
+      "teamB": "Akatsuki",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-02T20:00:00.000Z"
+    },
+    {
+      "id": "a2fd5523-c7d3-45d6-a394-3fc457921ec6",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "Dark monarch",
+      "teamB": "XtremeX Esports",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-02T20:00:00.000Z"
+    },
+    {
+      "id": "6df26792-a9f6-41cf-935c-09e2c8a98912",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "GPOW GAMING",
+      "teamB": "Autobots Genesis",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-02T22:00:00.000Z"
+    },
+    {
+      "id": "12003562-f748-43f7-9d20-79b430db7484",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "Aura_233",
+      "teamB": "Epitome",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-02T20:00:00.000Z"
+    },
+    {
+      "id": "e4db5908-1c02-426d-ae46-9760f615de74",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "Ruutz orbit",
+      "teamB": "Valhalla",
+      "round": 2,
+      "playDay": 2,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-02T21:00:00.000Z"
+    },
+    {
+      "id": "0767f85f-bbd1-4e29-b66b-143046fbf380",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "La Familia",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-04T20:00:00.000Z"
+    },
+    {
+      "id": "0a93f741-62bd-46bb-9a1a-8b941bf7dfb1",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "DiViNE GOONERS",
+      "teamB": "Akatsuki",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-04T21:00:00.000Z"
+    },
+    {
+      "id": "fd85b295-b6b6-42b3-a0e8-4955371fd7bb",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "RUUTZ ORIJIN",
+      "teamB": "XtremeX Esports",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-04T20:00:00.000Z"
+    },
+    {
+      "id": "f35e16c8-e703-44f0-9be6-66ea8f3a02df",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "VELOCITY X",
+      "teamB": "Autobots Genesis",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-04T20:00:00.000Z"
+    },
+    {
+      "id": "c8e3cd26-ed96-401b-9906-6f402d29de5f",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "Dark monarch",
+      "teamB": "Epitome",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-04T22:00:00.000Z"
+    },
+    {
+      "id": "eded6bf3-20bf-44ed-a149-922491e885f7",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "GPOW GAMING",
+      "teamB": "Valhalla",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-04T20:00:00.000Z"
+    },
+    {
+      "id": "e3734bdd-6efa-485e-9e12-7ffe8c9491de",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "Aura_233",
+      "teamB": "Ruutz orbit",
+      "round": 3,
+      "playDay": 3,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-04T20:00:00.000Z"
+    },
+    {
+      "id": "7f615809-d1e5-4138-bbd2-00cf34496b6f",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Akatsuki",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-05T20:00:00.000Z"
+    },
+    {
+      "id": "7b5d76c2-238b-4582-92c2-54429926af02",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "La Familia",
+      "teamB": "XtremeX Esports",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-05T21:00:00.000Z"
+    },
+    {
+      "id": "0271f3f2-534e-411a-9aff-5c0e4a089178",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "DiViNE GOONERS",
+      "teamB": "Autobots Genesis",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-05T20:00:00.000Z"
+    },
+    {
+      "id": "694c2724-e496-450c-b40c-baee077ae402",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "RUUTZ ORIJIN",
+      "teamB": "Epitome",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-05T20:00:00.000Z"
+    },
+    {
+      "id": "ff0f20c9-d75e-486c-8cf8-e4ad0520792f",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "VELOCITY X",
+      "teamB": "Valhalla",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-05T22:00:00.000Z"
+    },
+    {
+      "id": "facebb38-9d7c-4efe-a178-14006539ba1a",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "Dark monarch",
+      "teamB": "Ruutz orbit",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-05T20:00:00.000Z"
+    },
+    {
+      "id": "73f8bc9b-32f8-4e19-970b-f780c50d705c",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "GPOW GAMING",
+      "teamB": "Aura_233",
+      "round": 4,
+      "playDay": 4,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-05T20:00:00.000Z"
+    },
+    {
+      "id": "920f7fdb-af21-4b49-bded-37a721567a7e",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "XtremeX Esports",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-06T20:00:00.000Z"
+    },
+    {
+      "id": "1e709a81-98dc-4a6b-a4f6-2f93a889ef2d",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "Akatsuki",
+      "teamB": "Autobots Genesis",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-06T22:00:00.000Z"
+    },
+    {
+      "id": "41981e49-8594-4251-a86e-33bc600d6a3f",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "La Familia",
+      "teamB": "Epitome",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-06T20:00:00.000Z"
+    },
+    {
+      "id": "fbe8d328-16f7-4fb1-8987-3eb730fe8bac",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "DiViNE GOONERS",
+      "teamB": "Valhalla",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-06T20:00:00.000Z"
+    },
+    {
+      "id": "af39bc00-1d97-461f-af3d-a8e0b55d939d",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "RUUTZ ORIJIN",
+      "teamB": "Ruutz orbit",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-06T20:00:00.000Z"
+    },
+    {
+      "id": "f86bcf39-f255-4065-b8fb-0ff974e884fe",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "VELOCITY X",
+      "teamB": "Aura_233",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-06T20:00:00.000Z"
+    },
+    {
+      "id": "4c2cf5ca-12ef-47d2-ad3a-d12c4b76bca8",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "Dark monarch",
+      "teamB": "GPOW GAMING",
+      "round": 5,
+      "playDay": 5,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-06T21:00:00.000Z"
+    },
+    {
+      "id": "7652c361-cfa0-421d-8ed1-739c95061595",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Autobots Genesis",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-07T20:00:00.000Z"
+    },
+    {
+      "id": "59069ba3-b620-45ea-8434-8b5d940eabd8",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "XtremeX Esports",
+      "teamB": "Epitome",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-07T20:00:00.000Z"
+    },
+    {
+      "id": "6a4b255b-1332-4690-8464-c05ff37f7068",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "Akatsuki",
+      "teamB": "Valhalla",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-07T20:00:00.000Z"
+    },
+    {
+      "id": "d1732134-5cae-4d32-9dff-e2db9c2ad4a4",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "La Familia",
+      "teamB": "Ruutz orbit",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-07T22:00:00.000Z"
+    },
+    {
+      "id": "1383fe81-15cd-42aa-9756-b06c3df24aa6",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "DiViNE GOONERS",
+      "teamB": "Aura_233",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-07T21:00:00.000Z"
+    },
+    {
+      "id": "b82633f4-249a-4aa8-8680-cf16ad7344a1",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "RUUTZ ORIJIN",
+      "teamB": "GPOW GAMING",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-07T20:00:00.000Z"
+    },
+    {
+      "id": "511a6de9-e683-4ec6-b84d-37706ed0127a",
+      "teamAId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "VELOCITY X",
+      "teamB": "Dark monarch",
+      "round": 6,
+      "playDay": 6,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-07T20:00:00.000Z"
+    },
+    {
+      "id": "8163d0b6-7b34-4d4d-818a-7f9b3dc73360",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Epitome",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-09T22:00:00.000Z"
+    },
+    {
+      "id": "48b31761-6f9c-41d2-9d4c-7f003da72ebd",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "Autobots Genesis",
+      "teamB": "Valhalla",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-09T20:00:00.000Z"
+    },
+    {
+      "id": "ea189bce-72bc-4fab-a721-4be54fa26834",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "XtremeX Esports",
+      "teamB": "Ruutz orbit",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-09T20:00:00.000Z"
+    },
+    {
+      "id": "bd3ef6fa-120c-486d-9cc1-2829db08e27c",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "Akatsuki",
+      "teamB": "Aura_233",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-09T20:00:00.000Z"
+    },
+    {
+      "id": "7becd668-b6a6-4128-b546-225a3452021b",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "La Familia",
+      "teamB": "GPOW GAMING",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-09T20:00:00.000Z"
+    },
+    {
+      "id": "08e7623e-c502-4fb4-9fca-be8c89fc8016",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "DiViNE GOONERS",
+      "teamB": "Dark monarch",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-09T20:00:00.000Z"
+    },
+    {
+      "id": "4cfae301-b5a2-44f8-98d8-b82e631b2375",
+      "teamAId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "RUUTZ ORIJIN",
+      "teamB": "VELOCITY X",
+      "round": 7,
+      "playDay": 7,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-09T21:00:00.000Z"
+    },
+    {
+      "id": "6f121d11-861d-4287-9ff9-42a56fafd9f6",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Valhalla",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-11T20:00:00.000Z"
+    },
+    {
+      "id": "6ca891ed-87a8-4bed-8855-9557b9bccafd",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "Epitome",
+      "teamB": "Ruutz orbit",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-11T20:00:00.000Z"
+    },
+    {
+      "id": "29230ea1-eba7-45ce-9c10-7d1573aa73c1",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "Autobots Genesis",
+      "teamB": "Aura_233",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-11T20:00:00.000Z"
+    },
+    {
+      "id": "1b38628b-654d-4730-9879-e4dbebb7af5d",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "XtremeX Esports",
+      "teamB": "GPOW GAMING",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-11T21:00:00.000Z"
+    },
+    {
+      "id": "ecd158a8-a71b-4357-a369-8f8a76f8c4c2",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "Akatsuki",
+      "teamB": "Dark monarch",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-11T22:00:00.000Z"
+    },
+    {
+      "id": "76620be3-14d6-4c4b-8aa2-bb07d74438bf",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "La Familia",
+      "teamB": "VELOCITY X",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-11T20:00:00.000Z"
+    },
+    {
+      "id": "f1249337-ab64-4f0e-b560-48b9a16f9be6",
+      "teamAId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "DiViNE GOONERS",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 8,
+      "playDay": 8,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-11T20:00:00.000Z"
+    },
+    {
+      "id": "4a0cd05f-adc1-46d6-95a7-23b43bee9db5",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Ruutz orbit",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-12T22:00:00.000Z"
+    },
+    {
+      "id": "d31b745f-9b97-4937-a5a4-8a57fb588671",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "Valhalla",
+      "teamB": "Aura_233",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-12T21:00:00.000Z"
+    },
+    {
+      "id": "f65dd8e6-c6b9-49b2-b6b9-8f4f559d81b2",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "Epitome",
+      "teamB": "GPOW GAMING",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-12T20:00:00.000Z"
+    },
+    {
+      "id": "4fd701b8-fee2-4738-b868-0595c78caf7c",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "Autobots Genesis",
+      "teamB": "Dark monarch",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-12T20:00:00.000Z"
+    },
+    {
+      "id": "fe0a046a-c6b3-4d80-8ed7-7f2afce20baf",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "XtremeX Esports",
+      "teamB": "VELOCITY X",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-12T20:00:00.000Z"
+    },
+    {
+      "id": "14d04d75-cf9a-4a9f-8205-d16684b1096b",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "Akatsuki",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-12T20:00:00.000Z"
+    },
+    {
+      "id": "ff0fc2a6-85a8-4cbd-bdf9-c6f1923358a5",
+      "teamAId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "La Familia",
+      "teamB": "DiViNE GOONERS",
+      "round": 9,
+      "playDay": 9,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-12T20:00:00.000Z"
+    },
+    {
+      "id": "ae49b92c-4905-4401-8e64-ff20dc4a0c07",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Aura_233",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "621059c9-17ea-426e-a9a9-4dda814a115b",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "Ruutz orbit",
+      "teamB": "GPOW GAMING",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "44aa8527-bc90-41fc-b42d-218ceb742f7b",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "Valhalla",
+      "teamB": "Dark monarch",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "d61cdc5d-2364-4d66-bbde-ca99cdae5306",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "Epitome",
+      "teamB": "VELOCITY X",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-13T21:00:00.000Z"
+    },
+    {
+      "id": "7a304ccb-b5ff-4b62-962f-d594960350a8",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "Autobots Genesis",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "5db8cc42-03c6-4e20-a1d1-d6a689ed2e90",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "XtremeX Esports",
+      "teamB": "DiViNE GOONERS",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-13T22:00:00.000Z"
+    },
+    {
+      "id": "b33f84ba-664b-4bc4-b121-e9a1563e58a0",
+      "teamAId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "Akatsuki",
+      "teamB": "La Familia",
+      "round": 10,
+      "playDay": 10,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "id": "116eb837-0c7f-4077-b013-4f87f7e07f2d",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "GPOW GAMING",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-14T20:00:00.000Z"
+    },
+    {
+      "id": "04886b40-688f-4959-bd7d-9ad8444f3055",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "Aura_233",
+      "teamB": "Dark monarch",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-14T20:00:00.000Z"
+    },
+    {
+      "id": "c8c28f6e-351d-408f-87df-1cfaa9456d12",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "Ruutz orbit",
+      "teamB": "VELOCITY X",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-14T20:00:00.000Z"
+    },
+    {
+      "id": "810db7e5-a513-4f01-b3ee-b33930ada8dd",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "Valhalla",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-14T22:00:00.000Z"
+    },
+    {
+      "id": "0060449c-f689-42c0-957e-b66f5f86e6f5",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "Epitome",
+      "teamB": "DiViNE GOONERS",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-14T20:00:00.000Z"
+    },
+    {
+      "id": "e6360f6f-cddd-4362-bd38-31f6347078ca",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "Autobots Genesis",
+      "teamB": "La Familia",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-14T21:00:00.000Z"
+    },
+    {
+      "id": "a0763652-b197-41e2-a3b1-52eac5b053f0",
+      "teamAId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "XtremeX Esports",
+      "teamB": "Akatsuki",
+      "round": 11,
+      "playDay": 11,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-14T20:00:00.000Z"
+    },
+    {
+      "id": "3cf8761c-9183-4803-b9b8-098d2f290162",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "Dark monarch",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-16T21:00:00.000Z"
+    },
+    {
+      "id": "17045a8a-0504-4269-9527-80295a54d4e1",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "GPOW GAMING",
+      "teamB": "VELOCITY X",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-16T22:00:00.000Z"
+    },
+    {
+      "id": "5806a64b-3b2a-44e1-9cea-68b6865bbac9",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "Aura_233",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-16T20:00:00.000Z"
+    },
+    {
+      "id": "0a2cd8ef-785f-421d-8fc0-7384b41d3681",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "Ruutz orbit",
+      "teamB": "DiViNE GOONERS",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-16T20:00:00.000Z"
+    },
+    {
+      "id": "d15980aa-7c0b-4924-9cb7-1b7bc117aa62",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "Valhalla",
+      "teamB": "La Familia",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-16T20:00:00.000Z"
+    },
+    {
+      "id": "a412e75d-181f-40bf-93f1-e909a90fd7af",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "Epitome",
+      "teamB": "Akatsuki",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-16T20:00:00.000Z"
+    },
+    {
+      "id": "f2fa3ef0-6ecb-4f65-b6ce-1364c775441d",
+      "teamAId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "Autobots Genesis",
+      "teamB": "XtremeX Esports",
+      "round": 12,
+      "playDay": 12,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-16T20:00:00.000Z"
+    },
+    {
+      "id": "19bd760f-f721-4eb8-adec-a794fc7a501a",
+      "teamAId": "8eb7ebe7-1b98-4f80-8557-0f4151c62fcc",
+      "teamBId": "3afd8383-c702-4215-8d12-e0a86634f374",
+      "teamA": "PRIMELORDS ESPORTS",
+      "teamB": "VELOCITY X",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-18T20:00:00.000Z"
+    },
+    {
+      "id": "9fd47658-55f7-41b8-b719-5426c38dbfa2",
+      "teamAId": "9940173b-24ed-4d25-8b13-1090846819f2",
+      "teamBId": "31dbb9b2-6877-4619-8179-138d430bb4f1",
+      "teamA": "Dark monarch",
+      "teamB": "RUUTZ ORIJIN",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-18T20:00:00.000Z"
+    },
+    {
+      "id": "6932b8b1-e202-42cc-909d-c81003753701",
+      "teamAId": "b41a0501-3998-4a67-bdcc-e443b62fa259",
+      "teamBId": "1aa2f9d7-604d-4ac3-a9ab-1ca62b5d854e",
+      "teamA": "GPOW GAMING",
+      "teamB": "DiViNE GOONERS",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-18T20:00:00.000Z"
+    },
+    {
+      "id": "b011b6cb-2c93-4125-949c-5f029c4da310",
+      "teamAId": "cb011c5f-d3a2-4068-a1d6-41d54c06665a",
+      "teamBId": "19ef20bc-8df4-4c87-9e93-17628ddde8e0",
+      "teamA": "Aura_233",
+      "teamB": "La Familia",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-18T22:00:00.000Z"
+    },
+    {
+      "id": "6c14c33b-de59-4642-8be2-40bec773e43a",
+      "teamAId": "57a41a96-0b08-4f19-b8d7-3410c73e81b6",
+      "teamBId": "a711256f-d940-4ba5-af75-22cfd732d607",
+      "teamA": "Ruutz orbit",
+      "teamB": "Akatsuki",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_A",
+      "scheduledTime": "2026-12-18T21:00:00.000Z"
+    },
+    {
+      "id": "077921be-209b-4957-8253-0820ba04d391",
+      "teamAId": "37505c68-8049-4f61-867f-ba7b2324c91a",
+      "teamBId": "5d794bbc-a0ed-41f8-b8b0-dc79c9b2c6d9",
+      "teamA": "Valhalla",
+      "teamB": "XtremeX Esports",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-18T20:00:00.000Z"
+    },
+    {
+      "id": "e77c296c-c05a-44f1-8ef0-1026b53a27bd",
+      "teamAId": "156573bf-b51e-4a61-94f9-d0bf62c84977",
+      "teamBId": "0795ab0a-b176-4daa-882a-b055d54b2024",
+      "teamA": "Epitome",
+      "teamB": "Autobots Genesis",
+      "round": 13,
+      "playDay": 13,
+      "lobby": "LOBBY_B",
+      "scheduledTime": "2026-12-18T20:00:00.000Z"
+    }
+  ]
+}
