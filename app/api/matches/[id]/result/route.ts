@@ -4,39 +4,12 @@ import { MatchStatus } from "@/app/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/app/generated/prisma/client";
 
+import { scoreTeamPoints as calculateMatchPoints } from "@/lib/match-points";
+import { rebuildTournamentGroupStandings } from "@/lib/tournament-standings";
+
 type Tx = Omit<typeof prisma, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">;
 
 // ── Helpers ────────────────────────────────────────────────
-
-function calculateMatchPoints(
-  teamScore: number,
-  opponentScore: number,
-  won: boolean,
-  forfeit: boolean = false,
-  pointSystem: string | null = "STANDARD",
-  isDraw: boolean = false
-): number {
-  if (forfeit) {
-    return won ? 3 : 0;
-  }
-
-  if (isDraw) {
-    return 1;
-  }
-
-  if (pointSystem === "MLBB_WEIGHTED") {
-    if (!won) {
-      // Team lost: If they won at least 1 game, they get 1 point
-      return teamScore > 0 ? 1 : 0;
-    }
-    // Team won: If opponent won 0 games (sweep), they get 3 points. Otherwise 2.
-    return opponentScore === 0 ? 3 : 2;
-  }
-
-  // Standard 3/1/0
-  if (won) return 3;
-  return 0; // Losses / Draws handled at higher level if needed, but standard is 3 for win
-}
 
 function updateStreak(current: string | null, won: boolean): string {
   if (!current) return won ? "W1" : "L1";
@@ -134,127 +107,6 @@ async function recalculateMonthlyRanks(seasonId: string, year: number, month: nu
   );
 }
 
-/**
- * Upsert GroupStageStanding for a group-stage match.
- * Called from the result route so standings update immediately on submission.
- */
-async function upsertGroupStageStanding(
-  tx: Tx,
-  {
-    tournamentId,
-    teamAId,
-    teamBId,
-    winnerId,
-    scoreA,
-    scoreB,
-    pointSystem,
-    gameResults,
-  }: {
-    tournamentId: string;
-    teamAId: string;
-    teamBId: string | null;
-    winnerId: string;
-    scoreA: number;
-    scoreB: number;
-    pointSystem: string | null;
-    gameResults: { winnerTeamId: string; durationSeconds: number | null }[];
-  }
-) {
-  if (!teamBId) return; // need two teams
-
-  // Find the group both teams share
-  const groupA = await tx.tournamentGroup.findFirst({
-    where: { tournamentId, teams: { some: { teamId: teamAId } } },
-  });
-  const groupB = await tx.tournamentGroup.findFirst({
-    where: { tournamentId, teams: { some: { teamId: teamBId } } },
-  });
-
-  if (!groupA || !groupB || groupA.id !== groupB.id) return; // not same group — skip
-
-  const groupName = groupA.name;
-
-  // Calculate points using the tournament's point system
-  let pointsA = 0;
-  let pointsB = 0;
-  if (pointSystem === "MLBB_WEIGHTED") {
-    if (winnerId === teamAId) {
-      pointsA = scoreB === 0 ? 3 : 2;
-      pointsB = scoreB > 0 ? 1 : 0;
-    } else if (winnerId === teamBId) {
-      pointsB = scoreA === 0 ? 3 : 2;
-      pointsA = scoreA > 0 ? 1 : 0;
-    } else {
-      pointsA = 1; pointsB = 1;
-    }
-  } else {
-    // Standard 3/1/0
-    pointsA = winnerId === teamAId ? 3 : 0;
-    pointsB = winnerId === teamBId ? 3 : 0;
-  }
-
-  // Game-level stats (tie-breakers)
-  const gamesWonByA = scoreA;
-  const gamesWonByB = scoreB;
-
-  const minWinTimeA = gameResults
-    .filter((gr) => gr.winnerTeamId === teamAId && gr.durationSeconds !== null)
-    .reduce((min, gr) => Math.min(min, gr.durationSeconds!), Infinity);
-  const minWinTimeB = gameResults
-    .filter((gr) => gr.winnerTeamId === teamBId && gr.durationSeconds !== null)
-    .reduce((min, gr) => Math.min(min, gr.durationSeconds!), Infinity);
-
-  // Upsert Team A
-  await tx.groupStageStanding.upsert({
-    where: { tournamentId_groupName_teamId: { tournamentId, groupName, teamId: teamAId } },
-    update: {
-      wins: { increment: winnerId === teamAId ? 1 : 0 },
-      losses: { increment: winnerId === teamBId ? 1 : 0 },
-      groupPoints: { increment: pointsA },
-      gameWins: { increment: gamesWonByA },
-      gameLosses: { increment: gamesWonByB },
-      ...(minWinTimeA !== Infinity ? { fastestWinSeconds: minWinTimeA } : {}),
-    },
-    create: {
-      tournamentId,
-      groupName,
-      teamId: teamAId,
-      wins: winnerId === teamAId ? 1 : 0,
-      losses: winnerId === teamBId ? 1 : 0,
-      draws: 0,
-      groupPoints: pointsA,
-      gameWins: gamesWonByA,
-      gameLosses: gamesWonByB,
-      fastestWinSeconds: minWinTimeA !== Infinity ? minWinTimeA : null,
-    },
-  });
-
-  // Upsert Team B
-  await tx.groupStageStanding.upsert({
-    where: { tournamentId_groupName_teamId: { tournamentId, groupName, teamId: teamBId } },
-    update: {
-      wins: { increment: winnerId === teamBId ? 1 : 0 },
-      losses: { increment: winnerId === teamAId ? 1 : 0 },
-      groupPoints: { increment: pointsB },
-      gameWins: { increment: gamesWonByB },
-      gameLosses: { increment: gamesWonByA },
-      ...(minWinTimeB !== Infinity ? { fastestWinSeconds: minWinTimeB } : {}),
-    },
-    create: {
-      tournamentId,
-      groupName,
-      teamId: teamBId,
-      wins: winnerId === teamBId ? 1 : 0,
-      losses: winnerId === teamAId ? 1 : 0,
-      draws: 0,
-      groupPoints: pointsB,
-      gameWins: gamesWonByB,
-      gameLosses: gamesWonByA,
-      fastestWinSeconds: minWinTimeB !== Infinity ? minWinTimeB : null,
-    },
-  });
-}
-
 async function upsertMonthly(
   tx: Tx,
   {
@@ -290,7 +142,7 @@ async function upsertMonthly(
 
   const delta: Prisma.MonthlyStandingUpdateInput = {
     wins: { increment: won ? 1 : 0 },
-    losses: { increment: won ? 0 : 1 },
+    losses: { increment: won || isDraw ? 0 : 1 },
     forfeits: { increment: forfeit && !won ? 1 : 0 },
     points: { increment: pointsAwarded },
   };
@@ -305,7 +157,7 @@ async function upsertMonthly(
         year,
         month,
         wins: won ? 1 : 0,
-        losses: won ? 0 : 1,
+        losses: won || isDraw ? 0 : 1,
         forfeits: forfeit && !won ? 1 : 0,
         points: pointsAwarded,
         rank: 0,
@@ -353,10 +205,10 @@ async function upsertTeamStanding(
       where: { id: existing.id },
       data: {
         wins: { increment: won ? 1 : 0 },
-        losses: { increment: won ? 0 : 1 },
+        losses: { increment: won || isDraw ? 0 : 1 },
         forfeits: { increment: forfeit && !won ? 1 : 0 },
         points: { increment: pointsAwarded },
-        streak: updateStreak(currentStreak, won),
+        streak: isDraw ? null : updateStreak(currentStreak, won),
       },
     });
   } else {
@@ -367,10 +219,10 @@ async function upsertTeamStanding(
         seasonId,
         rank: maxRank + 1, // New teams start at the bottom
         wins: won ? 1 : 0,
-        losses: won ? 0 : 1,
+        losses: won || isDraw ? 0 : 1,
         forfeits: forfeit && !won ? 1 : 0,
         points: pointsAwarded,
-        streak: updateStreak(null, won),
+        streak: isDraw ? null : updateStreak(null, won),
       },
     });
   }
@@ -482,6 +334,10 @@ export async function POST(
     const applyPoints = !isChallengeMatch || overridePoints;
 
     await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM tournaments WHERE id = ${match.tournamentId} FOR UPDATE`;
+      const scoring = await tx.tournament.findUniqueOrThrow({ where: { id: match.tournamentId }, select: { pointSystem: true } });
+      match.tournament.pointSystem = scoring.pointSystem;
+
       // 1. Mark match as completed
       await tx.match.update({
         where: { id: matchId },
@@ -538,8 +394,9 @@ export async function POST(
           {
             teamId: winnerId,
             seasonId,
-            won: true,
-            forfeit: false,
+            won: !manualIsDraw,
+            forfeit: isForfeit,
+            isDraw: manualIsDraw,
             teamScore: winnerScore,
             opponentScore: loserScore,
             pointSystem: match.tournament.pointSystem,
@@ -573,7 +430,7 @@ export async function POST(
             year,
             month,
             won: !manualIsDraw,
-            forfeit: false,
+            forfeit: isForfeit,
             teamScore: winnerScore,
             opponentScore: loserScore,
             pointSystem: match.tournament.pointSystem,
@@ -608,21 +465,8 @@ export async function POST(
         }
 
         // ─── Group Stage Standings ───────────────────────────
-        // Only for matches tagged as GROUP_STAGE bracket type.
-        // This runs regardless of applyPoints so non-season tournaments
-        // still get their group table updated.
-        if (match.bracketType === "GROUP_STAGE" && match.teamBId) {
-          await upsertGroupStageStanding(tx as Tx, {
-            tournamentId: match.tournamentId,
-            teamAId: match.teamAId,
-            teamBId: match.teamBId,
-            winnerId,
-            scoreA: Number(scoreA),
-            scoreB: Number(scoreB),
-            pointSystem: match.tournament.pointSystem ?? null,
-            gameResults: match.gameResults,
-          });
-        }
+        // Replay recorded results with the same rules used by settings saves.
+        await rebuildTournamentGroupStandings(tx, match.tournamentId);
       }
 
       // ─── Notify both captains ────────────────────────────
@@ -872,8 +716,6 @@ export async function PUT(
     // Get old scores to calculate how many points to revert
     const oldWinnerScore = oldWinnerId === match.teamAId ? (match.scoreA || 0) : (match.scoreB || 0);
     const oldLoserScore = oldWinnerId === match.teamAId ? (match.scoreB || 0) : (match.scoreA || 0);
-    const oldWinnerPoints = calculateMatchPoints(oldWinnerScore, oldLoserScore, true, false, match.tournament.pointSystem);
-    const oldLoserPoints = calculateMatchPoints(oldLoserScore, oldWinnerScore, false, oldWasForfeited, match.tournament.pointSystem);
 
     const newLoserId = winnerId === match.teamAId ? match.teamBId : match.teamAId;
     const newIsForfeit = forfeit === true;
@@ -882,8 +724,6 @@ export async function PUT(
     // Determine new scores for winner and loser
     const newWinnerScore = winnerId === match.teamAId ? Number(scoreA) : Number(scoreB);
     const newLoserScore = winnerId === match.teamAId ? Number(scoreB) : Number(scoreA);
-    const newWinnerPoints = calculateMatchPoints(newWinnerScore, newLoserScore, true, false, match.tournament.pointSystem);
-    const newLoserPoints = calculateMatchPoints(newLoserScore, newWinnerScore, false, newIsForfeit, match.tournament.pointSystem);
 
     const { seasonId } = match.tournament;
     const matchDate = new Date(match.scheduledTime);
@@ -891,6 +731,14 @@ export async function PUT(
     const month = matchDate.getMonth() + 1;
 
     await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM tournaments WHERE id = ${match.tournamentId} FOR UPDATE`;
+      const scoring = await tx.tournament.findUniqueOrThrow({ where: { id: match.tournamentId }, select: { pointSystem: true } });
+      match.tournament.pointSystem = scoring.pointSystem;
+      const oldWinnerPoints = calculateMatchPoints(oldWinnerScore, oldLoserScore, true, oldWasForfeited, match.tournament.pointSystem);
+      const oldLoserPoints = calculateMatchPoints(oldLoserScore, oldWinnerScore, false, oldWasForfeited, match.tournament.pointSystem);
+      const newWinnerPoints = calculateMatchPoints(newWinnerScore, newLoserScore, true, newIsForfeit, match.tournament.pointSystem);
+      const newLoserPoints = calculateMatchPoints(newLoserScore, newWinnerScore, false, newIsForfeit, match.tournament.pointSystem);
+
       // Determine if this was a challenge match (friendly)
       const challenge = await tx.matchChallenge.findUnique({ where: { scheduledMatchId: matchId } });
       const isChallengeMatch = !!challenge;
@@ -910,7 +758,7 @@ export async function PUT(
             where: { id: oldWinnerStanding.id },
             data: {
               wins: Math.max(0, oldWinnerWins),
-              points: Math.max(0, oldWinnerPointsAdjust),
+              points: oldWinnerPointsAdjust,
             },
           });
         }
@@ -930,7 +778,7 @@ export async function PUT(
                 forfeits: oldWasForfeited
                   ? Math.max(0, oldLoserStanding.forfeits - 1)
                   : oldLoserStanding.forfeits,
-                points: Math.max(0, oldLoserPointsAdjust),
+                points: oldLoserPointsAdjust,
               },
             });
           }
@@ -952,7 +800,7 @@ export async function PUT(
             where: { id: oldWinnerMonthly.id },
             data: {
               wins: Math.max(0, oldWinnerMonthly.wins - 1),
-              points: Math.max(0, oldWinnerMonthly.points - oldWinnerPoints),
+              points: oldWinnerMonthly.points - oldWinnerPoints,
             },
           });
         }
@@ -976,7 +824,7 @@ export async function PUT(
                 forfeits: oldWasForfeited
                   ? Math.max(0, oldLoserMonthly.forfeits - 1)
                   : oldLoserMonthly.forfeits,
-                points: Math.max(0, oldLoserMonthly.points - oldLoserPoints),
+                points: oldLoserMonthly.points - oldLoserPoints,
               },
             });
           }
@@ -1164,6 +1012,7 @@ export async function PUT(
           });
         }
       }
+      if (applyPoints) await rebuildTournamentGroupStandings(tx, match.tournamentId);
     }, { timeout: 30000 });
 
     await createAuditLog(

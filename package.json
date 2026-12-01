@@ -10,7 +10,8 @@
     "postinstall": "prisma generate",
     "test:news": "tsx --test scripts/test-news-content.ts",
     "test:tournaments": "tsx --test scripts/test-tournament-schedule.ts",
-    "test:match-schedule": "tsx --test scripts/test-match-schedule.ts"
+    "test:match-schedule": "tsx --test scripts/test-match-schedule.ts",
+    "test:standings": "tsx --test scripts/test-tournament-standings.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

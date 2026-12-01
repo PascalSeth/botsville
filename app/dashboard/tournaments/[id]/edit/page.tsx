@@ -1,24 +1,40 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-
-import { useEffect, useMemo, useState } from "react";
+import {
+  cloneElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { 
-  Loader2, ChevronLeft, Trophy, Settings, 
-  Globe, MapPin, Calendar, Clock, Zap, 
-  ListChecks, Layout, Plus, Shield, AlertCircle, Sparkles, Image as ImageIcon
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  CircleAlert,
+  Image as ImageIcon,
+  Info,
+  ListChecks,
+  Loader2,
+  Save,
+  Settings2,
+  Trophy,
+  Upload,
+  X,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { dashboardFetch } from "../../../lib/api";
 import { fileToCompressedDataUrl } from "@/lib/supabase";
-
-type Season = { id: string; name: string; status: string };
+import type { PointSystem } from "@/lib/match-points";
+import styles from "./settings.module.css";
 
 type Tournament = {
   id: string;
-  seasonId: string;
   name: string;
   subtitle: string | null;
   format: string;
@@ -31,815 +47,922 @@ type Tournament = {
   status: string;
   banner: string | null;
   heroImage: string | null;
-  pointSystem?: "MLBB_WEIGHTED" | "STANDARD";
-  defaultBestOf?: number;
-  rules?: string[];
-  numGroups?: number;
-  teamsPerGroup?: number;
-  matchesPerTeam?: number;
-  matchesBeforeBracket?: number;
-  roundRobinLegs?: number;
-  drawMode?: string;
+  pointSystem: PointSystem;
+  defaultBestOf: number;
+  rules: string[];
+  numGroups: number | null;
+  roundRobinLegs: number;
+  drawMode: string;
+  playDaysPerWeek: number[];
+  matchesPerDay: number;
+  season?: { name: string };
+  _count?: { matches: number };
+  registrations?: { status: string }[];
 };
-
-type TournamentWithRegistrations = Tournament & {
-  registrations?: Array<{ id: string; teamId: string; status: string }>;
+type Form = {
+  name: string;
+  subtitle: string;
+  format: string;
+  location: string;
+  isOnline: boolean;
+  date: string;
+  registrationDeadline: string;
+  slots: number;
+  prizePool: string;
+  status: string;
+  banner: string;
+  heroImage: string;
+  pointSystem: PointSystem;
+  defaultBestOf: number;
+  rulesText: string;
+  numGroups: number;
+  roundRobinLegs: number;
+  drawMode: string;
+  playDaysPerWeek: number[];
+  matchesPerDay: number;
 };
-
-const FORMATS = [
-  "GROUP_STAGE",
-  "DOUBLE_ELIMINATION",
-  "SINGLE_ELIMINATION",
-  "ROUND_ROBIN",
-  "SWISS",
-];
-
-// Glass Card Component for the premium look
-const GlassCard = ({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5, delay }}
-    className={`bg-[#0a0a0f] backdrop-blur-xl border border-white/10 rounded-2xl p-6 hover:border-white/20 transition-colors shadow-2xl ${className}`}
-  >
-    {children}
-  </motion.div>
-);
-
+const sections = [
+  {
+    id: "overview",
+    label: "Event details",
+    description: "Name, format & teams",
+    icon: Settings2,
+  },
+  {
+    id: "scoring",
+    label: "Scoring & standings",
+    description: "How teams earn points",
+    icon: Trophy,
+  },
+  {
+    id: "schedule",
+    label: "Dates & schedule",
+    description: "Registration & match days",
+    icon: CalendarDays,
+  },
+  {
+    id: "rules",
+    label: "Rules & prizes",
+    description: "What teams need to know",
+    icon: ListChecks,
+  },
+  {
+    id: "images",
+    label: "Event images",
+    description: "Banner & featured image",
+    icon: ImageIcon,
+  },
+] as const;
+type Section = (typeof sections)[number]["id"];
+const formatNames: Record<string, string> = {
+  GROUP_STAGE: "Groups + playoffs",
+  ROUND_ROBIN: "Round robin",
+  SINGLE_ELIMINATION: "Single elimination",
+  DOUBLE_ELIMINATION: "Double elimination",
+  SWISS: "Swiss",
+  SWISS_PLAYOFFS: "Swiss + playoffs",
+};
+const localDate = (value: string) => {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+};
+const toForm = (t: Tournament): Form => ({
+  name: t.name,
+  subtitle: t.subtitle ?? "",
+  format: t.format,
+  location: t.location ?? "",
+  isOnline: t.isOnline,
+  date: localDate(t.date),
+  registrationDeadline: localDate(t.registrationDeadline),
+  slots: t.slots,
+  prizePool: t.prizePool ?? "",
+  status: t.status,
+  banner: t.banner ?? "",
+  heroImage: t.heroImage ?? "",
+  pointSystem: t.pointSystem ?? "STANDARD",
+  defaultBestOf: t.defaultBestOf ?? 3,
+  rulesText: (t.rules ?? []).join("\n"),
+  numGroups: t.numGroups ?? 2,
+  roundRobinLegs: t.roundRobinLegs ?? 1,
+  drawMode: t.drawMode ?? "SEEDED",
+  playDaysPerWeek: t.playDaysPerWeek ?? [5, 6, 0],
+  matchesPerDay: t.matchesPerDay ?? 4,
+});
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactElement<{ id?: string; "aria-describedby"?: string }>;
+}) {
+  const id = useId();
+  return (
+    <div className={styles.field}>
+      <label htmlFor={id}>{label}</label>
+      {cloneElement(children, {
+        id,
+        "aria-describedby": hint ? `${id}-hint` : undefined,
+      })}
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
+    </div>
+  );
+}
+function MediaField({
+  label,
+  hint,
+  value,
+  file,
+  onUrl,
+  onFile,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  file: File | null;
+  onUrl: (value: string) => void;
+  onFile: (file: File | null) => void;
+}) {
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPreview(String(reader.result));
+    reader.readAsDataURL(file);
+    return () => {
+      reader.onload = null;
+      reader.abort();
+    };
+  }, [file]);
+  const source = file ? preview : value;
+  return (
+    <div className={styles.mediaField}>
+      <Field label={label} hint={hint}>
+        <input
+          type="url"
+          value={value}
+          placeholder="https://example.com/image.jpg"
+          onChange={(e) => {
+            onFile(null);
+            onUrl(e.target.value);
+          }}
+        />
+      </Field>
+      <div className={styles.uploadRow}>
+        <label className={styles.upload}>
+          <Upload size={15} /> Choose image
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+          />
+        </label>
+        <span>{file?.name || "Paste an image URL or upload a file"}</span>
+        {(file || value) && (
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={`Remove ${label.toLowerCase()}`}
+            onClick={() => {
+              onFile(null);
+              onUrl("");
+            }}
+          >
+            <X size={16} />
+          </button>
+        )}
+      </div>
+      <div className={styles.imagePreview}>
+        {source ? (
+          <img src={source} alt={`${label} preview`} />
+        ) : (
+          <>
+            <ImageIcon size={28} />
+            <span>No image selected</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 export default function EditTournamentPage() {
-  const params = useParams();
-  const router = useRouter();
-  const id = params?.id as string | undefined;
-
+  const { id } = useParams<{ id: string }>();
+  const [tournament, setTournament] = useState<Tournament | null>(null);
+  const [form, setForm] = useState<Form | null>(null);
+  const [saved, setSaved] = useState<Form | null>(null);
+  const [active, setActive] = useState<Section>("overview");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [loadingSeasons, setLoadingSeasons] = useState(true);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [seasons, setSeasons] = useState<Season[]>([]);
-
-  const [seasonId, setSeasonId] = useState("");
-  const [name, setName] = useState("");
-  const [subtitle, setSubtitle] = useState("");
-  const [format, setFormat] = useState("GROUP_STAGE");
-  const [location, setLocation] = useState("");
-  const [isOnline, setIsOnline] = useState(true);
-  const [date, setDate] = useState("");
-  const [registrationDeadline, setRegistrationDeadline] = useState("");
-  const [slots, setSlots] = useState(16);
-  const [prizePool, setPrizePool] = useState("");
-  const [rulesText, setRulesText] = useState("");
-  const [status, setStatus] = useState("UPCOMING");
-  
-  // Format and Rule parameters
-  const [defaultBestOf, setDefaultBestOf] = useState<number>(3);
-  const [pointSystem, setPointSystem] = useState<"MLBB_WEIGHTED" | "STANDARD">("MLBB_WEIGHTED");
-  const [playDaysPerWeek, setPlayDaysPerWeek] = useState<number[]>([5, 6, 0]);
-  const [matchesPerDay, setMatchesPerDay] = useState<number>(4);
-
-  // Banner & Hero Image assets
-  const [currentBanner, setCurrentBanner] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [bannerFile, setBannerFile] = useState<File | null>(null);
-  const [bannerUrlInput, setBannerUrlInput] = useState<string>("");
-
-  const [currentHeroImage, setCurrentHeroImage] = useState<string | null>(null);
   const [heroFile, setHeroFile] = useState<File | null>(null);
-  const [heroUrlInput, setHeroUrlInput] = useState<string>("");
-
-  // Group stage parameters
-  const [numGroups, setNumGroups] = useState(2);
-  const [roundRobinLegs, setRoundRobinLegs] = useState(1);
-  const [drawMode, setDrawMode] = useState('SEEDED');
-  const [registeredTeamsCount, setRegisteredTeamsCount] = useState(0);
-
-  // Auto-calculate matches before bracket (total group stage matches)
-  const matchesBeforeBracket = useMemo(() => {
-    const count = format === 'ROUND_ROBIN' ? 1 : Math.max(1, numGroups);
-    const base = Math.floor(registeredTeamsCount / count);
-    const larger = registeredTeamsCount % count;
-    return Array.from({ length: count }, (_, index) => base + (index < larger ? 1 : 0)).reduce((sum, size) => sum + size * Math.max(0, size - 1) / 2 * roundRobinLegs, 0);
-  }, [numGroups, registeredTeamsCount, roundRobinLegs, format]);
-
-  const fileToDataUrl = (file: File) => fileToCompressedDataUrl(file);
-
-  const uploadImage = async (file: File): Promise<string> => {
-    const imageDataUrl = await fileToDataUrl(file);
-    const uploadResponse = await fetch("/api/upload", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        image: imageDataUrl,
-        type: "tournaments",
-        bucket: "images",
-      }),
-    });
-    const uploadData = await uploadResponse.json();
-    if (!uploadResponse.ok || !uploadData?.url) {
-      throw new Error(uploadData?.error || "Failed to upload image file");
-    }
-    return uploadData.url;
-  };
-
-  const dateInputValue = useMemo(() => {
-    if (!date) return "";
-    const parsed = new Date(date);
-    if (Number.isNaN(parsed.getTime())) return "";
-    return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }, [date]);
-
-  const deadlineInputValue = useMemo(() => {
-    if (!registrationDeadline) return "";
-    const parsed = new Date(registrationDeadline);
-    if (Number.isNaN(parsed.getTime())) return "";
-    return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }, [registrationDeadline]);
-
-  // Check if registration is closed
-  const isRegistrationClosed = useMemo(() => {
-    if (!registrationDeadline) return false;
-    return new Date() > new Date(registrationDeadline);
-  }, [registrationDeadline]);
-
-  // Check if tournament can have group stage configured
-  const canConfigureGroupStage = useMemo(() => {
-    return format === "GROUP_STAGE" || format === 'ROUND_ROBIN';
-  }, [format]);
-
+  const formRef = useRef<HTMLFormElement>(null);
+  const dirty =
+    !!form &&
+    (JSON.stringify(form) !== JSON.stringify(saved) ||
+      !!bannerFile ||
+      !!heroFile);
+  const scoringChanged =
+    !!form && !!saved && form.pointSystem !== saved.pointSystem;
   useEffect(() => {
-    if (!id) return;
-
-    (async () => {
-      setLoading(true);
-      setError(null);
-
-      // 1. Fetch seasons list
-      setLoadingSeasons(true);
-      const { data: seasonsData } = await dashboardFetch<Season[]>("/api/seasons");
-      setSeasons(Array.isArray(seasonsData) ? seasonsData : []);
-      setLoadingSeasons(false);
-
-      // 2. Fetch target tournament
-      const { data: tournamentData, error: tournamentError } = await dashboardFetch<TournamentWithRegistrations>(
-        `/api/tournaments/${id}`
-      );
-
-      if (tournamentError || !tournamentData) {
-        setError(tournamentError || "Tournament not found");
+    let cancelled = false;
+    dashboardFetch<Tournament>(`/api/tournaments/${id}`).then(
+      ({ data, error }) => {
+        if (cancelled) return;
+        if (!data || error) setError(error || "Tournament not found.");
+        else {
+          setTournament(data);
+          setForm(toForm(data));
+          setSaved(toForm(data));
+        }
         setLoading(false);
-        return;
-      }
-
-      setSeasonId(tournamentData.seasonId);
-      setName(tournamentData.name);
-      setSubtitle(tournamentData.subtitle || "");
-      setFormat(tournamentData.format);
-      setLocation(tournamentData.location || "");
-      setIsOnline(Boolean(tournamentData.isOnline));
-      setDate(tournamentData.date);
-      setRegistrationDeadline(tournamentData.registrationDeadline);
-      setSlots(tournamentData.slots);
-      setPrizePool(tournamentData.prizePool || "");
-      setRulesText((tournamentData.rules || []).join("\n"));
-      setStatus(tournamentData.status);
-      
-      setCurrentBanner(tournamentData.banner || null);
-      setBannerUrlInput(tournamentData.banner || "");
-
-      setCurrentHeroImage(tournamentData.heroImage || null);
-      setHeroUrlInput(tournamentData.heroImage || "");
-
-      setDefaultBestOf(tournamentData.defaultBestOf || 3);
-      setPointSystem(tournamentData.pointSystem || "MLBB_WEIGHTED");
-      if (Array.isArray((tournamentData as unknown as { playDaysPerWeek?: number[] }).playDaysPerWeek)) {
-        setPlayDaysPerWeek((tournamentData as unknown as { playDaysPerWeek: number[] }).playDaysPerWeek);
-      }
-      if (typeof (tournamentData as unknown as { matchesPerDay?: number }).matchesPerDay === "number") {
-        setMatchesPerDay((tournamentData as unknown as { matchesPerDay: number }).matchesPerDay);
-      }
-
-      setNumGroups(tournamentData.numGroups || 2);
-      setRoundRobinLegs(tournamentData.roundRobinLegs ?? 1);
-      setDrawMode(tournamentData.drawMode ?? 'SEEDED');
-
-      if (tournamentData.registrations) {
-        setRegisteredTeamsCount(tournamentData.registrations.filter(registration => registration.status === 'APPROVED').length);
-      }
-      
-      setLoading(false);
-    })();
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!id) return;
-
-    if (!seasonId || !name || !format || !dateInputValue || !deadlineInputValue || slots < 2) {
-      setError("Please complete all required fields.");
-      return;
-    }
-
-    if (!isOnline && !location.trim()) {
-      setError("Location is required for offline/LAN tournaments.");
-      return;
-    }
-
-    const startDateIso = new Date(dateInputValue).toISOString();
-    const deadlineIso = new Date(deadlineInputValue).toISOString();
-    if (new Date(deadlineIso).getTime() >= new Date(startDateIso).getTime()) {
-      setError("Registration deadline must be before tournament start date.");
-      return;
-    }
-
-    setSubmitting(true);
-    setError(null);
-
-    let banner = bannerUrlInput.trim() || currentBanner;
-    let heroImage = heroUrlInput.trim() || currentHeroImage;
-
-    try {
-      if (bannerFile) {
-        setUploadingImage(true);
-        banner = await uploadImage(bannerFile);
-      }
-      if (heroFile) {
-        setUploadingImage(true);
-        heroImage = await uploadImage(heroFile);
-      }
-    } catch (upErr) {
-      setUploadingImage(false);
-      setSubmitting(false);
-      setError(upErr instanceof Error ? upErr.message : "Failed to upload image file");
-      return;
-    }
-    setUploadingImage(false);
-
-    const { error: updateError } = await dashboardFetch(`/api/tournaments/${id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        seasonId,
-        name: name.trim(),
-        subtitle: subtitle.trim() || null,
-        format,
-        location: location.trim() || "Online",
-        isOnline,
-        date: startDateIso,
-        registrationDeadline: deadlineIso,
-        slots,
-        prizePool: prizePool.trim() ? prizePool.trim() : null,
-        rules: rulesText
-          .split("\n")
-          .map((rule) => rule.trim())
-          .filter(Boolean),
-        status,
-        banner: banner || null,
-        heroImage: heroImage || null,
-        defaultBestOf,
-        pointSystem,
-        playDaysPerWeek,
-        matchesPerDay,
-        numGroups: format === 'GROUP_STAGE' ? numGroups : undefined,
-        roundRobinLegs,
-        drawMode,
-      }),
-    });
-
-    setSubmitting(false);
-    if (updateError) {
-      setError(updateError);
-      return;
-    }
-
-    router.push(`/dashboard/tournaments/${id}`);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const change = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setForm((current) => (current ? { ...current, [key]: value } : current));
+    setSuccess("");
   };
-
-  if (!id) {
-    return <div className="text-[#666]">Missing tournament ID.</div>;
-  }
-
-  if (loading) {
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!form || !saved || submitting || !dirty) return;
+    setError("");
+    setSuccess("");
+    const invalid = formRef.current?.querySelector<HTMLInputElement>(
+      "input:invalid, select:invalid, textarea:invalid",
+    );
+    if (invalid) {
+      setActive(
+        (invalid.closest<HTMLElement>("[data-section]")?.dataset
+          .section as Section) || "overview",
+      );
+      requestAnimationFrame(() => {
+        invalid.focus();
+        invalid.reportValidity();
+      });
+      return;
+    }
+    if (!form.name.trim()) {
+      setActive("overview");
+      setError("Enter a tournament name.");
+      return;
+    }
+    if (new Date(form.registrationDeadline) >= new Date(form.date)) {
+      setActive("schedule");
+      setError("Registration must close before the tournament starts.");
+      return;
+    }
+    if (!form.isOnline && !form.location.trim()) {
+      setActive("schedule");
+      setError("Enter a venue for this in-person event.");
+      return;
+    }
+    if (!form.playDaysPerWeek.length) {
+      setActive("schedule");
+      setError("Select at least one match day.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const upload = async (file: File) => {
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image: await fileToCompressedDataUrl(file),
+            type: "tournaments",
+            bucket: "images",
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.url)
+          throw new Error(
+            data.error || "Image upload failed. Please try again.",
+          );
+        return data.url as string;
+      };
+      const banner = bannerFile ? await upload(bannerFile) : form.banner.trim();
+      const heroImage = heroFile
+        ? await upload(heroFile)
+        : form.heroImage.trim();
+      const { rulesText, ...values } = form;
+      const { data, error } = await dashboardFetch<{
+        message: string;
+        tournament: Tournament;
+      }>(`/api/tournaments/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          ...values,
+          name: form.name.trim(),
+          subtitle: form.subtitle.trim() || null,
+          prizePool: form.prizePool.trim() || null,
+          date: new Date(form.date).toISOString(),
+          registrationDeadline: new Date(
+            form.registrationDeadline,
+          ).toISOString(),
+          banner: banner || null,
+          heroImage: heroImage || null,
+          location: form.isOnline ? "Online" : form.location.trim(),
+          rules: rulesText
+            .split("\n")
+            .map((rule) => rule.trim())
+            .filter(Boolean),
+          numGroups:
+            form.numGroups !== saved.numGroups && form.format === "GROUP_STAGE"
+              ? form.numGroups
+              : undefined,
+        }),
+      });
+      if (error || !data) throw new Error(error || "Unable to save settings.");
+      const next = toForm(data.tournament);
+      setForm(next);
+      setSaved(next);
+      setTournament((current) => ({ ...current, ...data.tournament }));
+      setBannerFile(null);
+      setHeroFile(null);
+      setSuccess(data.message);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Unable to save settings.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  if (loading)
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
-        <Loader2 size={32} className="animate-spin text-[#e8a000]" />
-        <p className="text-[#666] font-bold uppercase tracking-widest text-[10px]">Loading Tournament Editor...</p>
+      <div className={styles.loading} role="status">
+        <Loader2 size={24} className={styles.spin} /> Loading event settings…
       </div>
     );
-  }
-
+  if (!form || !tournament)
+    return (
+      <div className={styles.page}>
+        <Link href="/dashboard/tournaments">Back to tournaments</Link>
+        <p role="alert">{error || "Tournament not found."}</p>
+      </div>
+    );
+  const published = (tournament._count?.matches ?? 0) > 0;
+  const approved =
+    tournament.registrations?.filter((team) => team.status === "APPROVED")
+      .length ?? 0;
+  const currentSection = sections.find((section) => section.id === active)!;
+  const ActiveIcon = currentSection.icon;
   return (
-    <div className="min-h-screen bg-[#05050a] selection:bg-[#e8a000]/30 text-white">
-      <div className="max-w-4xl mx-auto px-6 py-12 space-y-12">
-        {/* Header Section */}
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="flex flex-col gap-4"
+    <div className={styles.page}>
+      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+        <Link href={`/dashboard/tournaments/${id}`}>
+          <ArrowLeft size={14} /> {tournament.name}
+        </Link>
+        <span>/</span>
+        <span>Event settings</span>
+      </nav>
+      <header className={styles.header}>
+        <div>
+          <span className={styles.eyebrow}>Tournament management</span>
+          <h1>Event settings</h1>
+          <p>Manage your event, scoring and schedule.</p>
+        </div>
+        <Link
+          className={styles.secondary}
+          href={`/dashboard/tournaments/${id}#standings`}
         >
-          <Link href={`/dashboard/tournaments/${id}`} className="group flex items-center gap-2 text-[#e8a000] text-xs font-black uppercase tracking-[0.2em] transition-all hover:gap-3">
-            <ChevronLeft size={16} /> Back to Tournament
-          </Link>
-          <div className="space-y-1">
-            <h1 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter">
-              Edit <span className="text-[#e8a000]">Tournament</span>
-            </h1>
-            <p className="text-[#555] text-sm font-medium tracking-wide">Update event parameters, dates, images, rules, and point allocations.</p>
+          View standings <ArrowRight size={15} />
+        </Link>
+      </header>
+      <div className={styles.layout}>
+        <aside className={styles.sidebar}>
+          <div className={styles.eventSummary}>
+            <span className={styles.status}>
+              <i />
+              {tournament.status.toLowerCase()}
+            </span>
+            <strong>{tournament.name}</strong>
+            <small>
+              {tournament.season?.name || "Tournament"} · {approved} approved
+              teams
+            </small>
           </div>
-        </motion.div>
-
-        {error && (
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl border border-red-500/30 bg-red-500/10 px-6 py-4 flex items-center gap-4"
-          >
-            <AlertCircle className="text-red-400 shrink-0" size={20} />
-            <p className="text-sm text-red-300 font-bold">{error}</p>
-          </motion.div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Card 1: Core Identity */}
-          <GlassCard delay={0.1}>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-1.5 h-6 bg-[#e8a000] rounded-full" />
-              <h2 className="text-lg font-black text-white uppercase tracking-widest flex items-center gap-2">
-                <Trophy size={18} className="text-[#e8a000]" /> Core Identity
-              </h2>
+          <nav className={styles.sectionNav} aria-label="Settings sections">
+            {sections.map((section, index) => (
+              <button
+                key={section.id}
+                type="button"
+                aria-pressed={active === section.id}
+                aria-controls={section.id}
+                onClick={() => setActive(section.id)}
+              >
+                <section.icon size={18} />
+                <span>
+                  <strong>{section.label}</strong>
+                  <small>{section.description}</small>
+                </span>
+                <b>{String(index + 1).padStart(2, "0")}</b>
+              </button>
+            ))}
+          </nav>
+          <p className={styles.sidebarNote}>
+            <Info size={14} /> Changes across all sections are saved together.
+          </p>
+        </aside>
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={submit}
+          className={styles.form}
+        >
+          <div className={styles.panelHeader}>
+            <div className={styles.sectionIcon}>
+              <ActiveIcon size={21} />
             </div>
-            
-            <div className="space-y-6">
-              {/* Tournament Name Input & Live Banner */}
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">
-                  Tournament Display Name
-                </label>
+            <div>
+              <span className={styles.eyebrow}>
+                Settings /{" "}
+                {String(
+                  sections.findIndex((s) => s.id === active) + 1,
+                ).padStart(2, "0")}
+              </span>
+              <h2>{currentSection.label}</h2>
+            </div>
+          </div>
+          {error && (
+            <div className={styles.error} role="alert">
+              <CircleAlert size={18} />
+              <span>{error}</span>
+            </div>
+          )}
+          {success && (
+            <div className={styles.success} role="status">
+              <CheckCircle2 size={18} />
+              <span>{success}</span>
+              <Link href={`/dashboard/tournaments/${id}#standings`}>
+                View standings <ArrowRight size={14} />
+              </Link>
+            </div>
+          )}
+          <fieldset disabled={submitting} className={styles.fields}>
+            <section
+              id="overview"
+              data-section="overview"
+              hidden={active !== "overview"}
+              aria-label="Event details"
+            >
+              <p className={styles.intro}>
+                The essentials players see when they find your tournament.
+              </p>
+              <Field label="Tournament name">
                 <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Ghana MLBB Championship Season 6"
-                  className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 focus:bg-white/[0.05] transition-all font-bold"
+                  value={form.name}
                   required
+                  onChange={(e) => change("name", e.target.value)}
+                  placeholder="e.g. Botsville Season 3"
                 />
-
-                {/* Live Preview Bar */}
-                <div className="p-3.5 rounded-xl border border-[#e8a000]/30 bg-[#e8a000]/5 flex items-center justify-between mt-3">
-                  <div>
-                    <p className="text-[9px] font-black uppercase text-amber-400 tracking-widest">
-                      Live Tournament Display Title
-                    </p>
-                    <p className="text-base font-black text-white mt-0.5">
-                      {name.trim() || "Untitled Tournament"}
-                    </p>
-                  </div>
-                  <span className="px-2.5 py-1 text-[10px] font-black uppercase rounded bg-[#e8a000] text-black">
-                    {format.replace(/_/g, " ")}
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Subtitle / Tagline</label>
+              </Field>
+              <Field
+                label="Subtitle"
+                hint="Optional. A short line about your event."
+              >
                 <input
-                  type="text"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  placeholder="e.g. The Road to Grand Finals"
-                  className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 focus:bg-white/[0.05] transition-all"
+                  value={form.subtitle}
+                  onChange={(e) => change("subtitle", e.target.value)}
+                  placeholder="The road to the finals"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Active Season</label>
-                  {loadingSeasons ? (
-                    <div className="h-[46px] bg-white/[0.02] rounded-xl animate-pulse" />
-                  ) : (
-                    <select
-                      value={seasonId}
-                      onChange={(e) => setSeasonId(e.target.value)}
-                      className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 appearance-none transition-all cursor-pointer"
-                      required
-                    >
-                      <option value="" disabled className="bg-[#0a0a0f]">Select Season</option>
-                      {seasons.map((s) => (
-                        <option key={s.id} value={s.id} className="bg-[#0a0a0f]">{s.name}</option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Display Status</label>
+              </Field>
+              <div className={styles.grid}>
+                <Field label="Status">
                   <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 text-[#e8a000] font-black px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 appearance-none transition-all cursor-pointer"
+                    value={form.status}
+                    onChange={(e) => change("status", e.target.value)}
                   >
-                    {['UPCOMING','OPEN','CLOSED','ONGOING','COMPLETED','CANCELLED'].map(s => (
-                      <option key={s} value={s} className="bg-[#0a0a0f] text-white font-bold">{s}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* Card 2: Format & Match Rules */}
-          <GlassCard delay={0.2}>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-1.5 h-6 bg-[#e8a000] rounded-full" />
-              <h2 className="text-lg font-black text-white uppercase tracking-widest flex items-center gap-2">
-                <Settings size={18} className="text-[#e8a000]" /> Logistics, Format &amp; Series Rules
-              </h2>
-            </div>
-
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Primary Format</label>
-                  <select
-                    value={format}
-                    onChange={(e) => setFormat(e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 appearance-none transition-all cursor-pointer"
-                  >
-                    {FORMATS.map((item) => (
-                      <option key={item} value={item} className="bg-[#0a0a0f]">
-                        {item.replace(/_/g, " ")}
+                    {[
+                      "UPCOMING",
+                      "OPEN",
+                      "CLOSED",
+                      "ONGOING",
+                      "COMPLETED",
+                      "CANCELLED",
+                    ].map((status) => (
+                      <option key={status} value={status}>
+                        {status.charAt(0) + status.slice(1).toLowerCase()}
                       </option>
                     ))}
                   </select>
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Max Team Slots</label>
+                </Field>
+                <Field label="Team capacity">
                   <input
                     type="number"
-                    min={2}
-                    value={slots}
-                    onChange={(e) => setSlots(parseInt(e.target.value, 10) || 2)}
-                    className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 focus:bg-white/[0.05] transition-all"
+                    required
+                    min={Math.max(2, approved)}
+                    value={form.slots}
+                    onChange={(e) => change("slots", Number(e.target.value))}
                   />
-                </div>
+                </Field>
               </div>
-
-              {/* Point System & Series Best-of */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-white/5">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Series Length (Best of N)</label>
+              <div className={styles.divider} />
+              <h3>Competition format</h3>
+              {published && (
+                <div className={styles.note}>
+                  <Info size={16} />
+                  <span>
+                    Fixtures are published, so the format and group structure
+                    are locked. Scoring can still be updated.
+                  </span>
+                </div>
+              )}
+              <div className={styles.grid}>
+                <Field label="Format">
                   <select
-                    value={defaultBestOf}
-                    onChange={(e) => setDefaultBestOf(Number(e.target.value))}
-                    className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 appearance-none transition-all cursor-pointer"
+                    disabled={published}
+                    value={form.format}
+                    onChange={(e) => change("format", e.target.value)}
                   >
-                    <option value={1} className="bg-[#0a0a0f]">BO1 (Best of 1)</option>
-                    <option value={3} className="bg-[#0a0a0f]">BO3 (Best of 3 — Standard)</option>
-                    <option value={5} className="bg-[#0a0a0f]">BO5 (Best of 5 — Pro Play)</option>
+                    {Object.entries(formatNames).map(([value, name]) => (
+                      <option key={value} value={value}>
+                        {name}
+                      </option>
+                    ))}
                   </select>
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Ranking Point System</label>
+                </Field>
+                <Field
+                  label="Default series length"
+                  hint="Used for new fixtures. Existing fixtures keep their series length."
+                >
                   <select
-                    value={pointSystem}
-                    onChange={(e) => setPointSystem(e.target.value as "MLBB_WEIGHTED" | "STANDARD")}
-                    className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 appearance-none transition-all cursor-pointer"
+                    value={form.defaultBestOf}
+                    onChange={(e) =>
+                      change("defaultBestOf", Number(e.target.value))
+                    }
                   >
-                    <option value="MLBB_WEIGHTED" className="bg-[#0a0a0f]">MLBB Pro Weighted (3-0=3pts, 2-1=2pts, 1-2=1pt)</option>
-                    <option value="STANDARD" className="bg-[#0a0a0f]">Standard Win/Loss Points</option>
+                    {[1, 3, 5, 7, 9].map((n) => (
+                      <option key={n} value={n}>
+                        Best of {n}
+                      </option>
+                    ))}
                   </select>
-                </div>
+                </Field>
               </div>
-
-              {/* Match Specs Summary Badge */}
-              <div className="p-3.5 rounded-xl border border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-3 text-xs mt-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#888] uppercase text-[10px]">Group Games:</span>
-                  <span className="text-[#e8a000] font-black">BO{defaultBestOf}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#888] uppercase text-[10px]">Playoffs Matches:</span>
-                  <span className="text-amber-400 font-black">BO5</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#888] uppercase text-[10px]">Grand Finals:</span>
-                  <span className="text-emerald-400 font-black">BO7</span>
-                </div>
-              </div>
-
-              <div className="space-y-4 pt-2 border-t border-white/5">
-                <div className="flex items-center justify-between gap-4">
-                   <div>
-                     <p className="text-sm font-bold text-white uppercase tracking-wider">Tournament Environment</p>
-                     <p className="text-xs text-[#555]">Is this competition held online or at an offline venue?</p>
-                   </div>
-                   <button 
-                     type="button"
-                     onClick={() => setIsOnline(!isOnline)}
-                     className={`w-24 shrink-0 h-10 rounded-full transition-all flex items-center px-1 ${isOnline ? 'bg-[#e8a000]' : 'bg-white/10'}`}
-                   >
-                     <motion.div 
-                        animate={{ x: isOnline ? 56 : 0 }}
-                        className="w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center"
-                     >
-                       {isOnline ? <Globe size={14} className="text-[#e8a000]" /> : <MapPin size={14} className="text-[#666]" />}
-                     </motion.div>
-                   </button>
-                </div>
-
-                {!isOnline && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2 mt-4">Venue Location</label>
-                    <input
-                      type="text"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      placeholder="e.g. Accra Mall Arena, Ghana"
-                      className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 focus:bg-white/[0.05] transition-all"
-                      required={!isOnline}
-                    />
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Matchdays Selection */}
-              <div className="space-y-3 pt-4 border-t border-white/5">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block">
-                  Weekly Matchdays Schedule (Active Game Days)
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { id: 5, label: "Friday" },
-                    { id: 6, label: "Saturday" },
-                    { id: 0, label: "Sunday" },
-                    { id: 1, label: "Monday" },
-                    { id: 2, label: "Tuesday" },
-                    { id: 3, label: "Wednesday" },
-                    { id: 4, label: "Thursday" },
-                  ].map((day) => {
-                    const active = playDaysPerWeek.includes(day.id);
-                    return (
-                      <button
-                        key={day.id}
-                        type="button"
-                        onClick={() => {
-                          setPlayDaysPerWeek((prev) =>
-                            prev.includes(day.id) ? prev.filter((d) => d !== day.id) : [...prev, day.id]
-                          );
-                        }}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase border transition-all ${
-                          active
-                            ? "bg-[#e8a000] text-black border-[#e8a000] shadow-md shadow-[#e8a000]/20"
-                            : "bg-white/5 text-gray-400 border-white/10 hover:border-white/20"
-                        }`}
+              {["GROUP_STAGE", "ROUND_ROBIN"].includes(form.format) && (
+                <>
+                  <div className={styles.grid}>
+                    <Field label="Number of groups">
+                      <input
+                        type="number"
+                        min={1}
+                        max={32}
+                        required
+                        disabled={published || form.format === "ROUND_ROBIN"}
+                        value={
+                          form.format === "ROUND_ROBIN" ? 1 : form.numGroups
+                        }
+                        onChange={(e) =>
+                          change("numGroups", Number(e.target.value))
+                        }
+                      />
+                    </Field>
+                    <Field label="Meetings per pair">
+                      <select
+                        disabled={published}
+                        value={form.roundRobinLegs}
+                        onChange={(e) =>
+                          change("roundRobinLegs", Number(e.target.value))
+                        }
                       >
-                        {day.label}
-                      </button>
-                    );
-                  })}
+                        <option value={1}>Once · single round robin</option>
+                        <option value={2}>Twice · double round robin</option>
+                      </select>
+                    </Field>
+                  </div>
+                  <Field label="Group draw">
+                    <select
+                      disabled={published}
+                      value={form.drawMode}
+                      onChange={(e) => change("drawMode", e.target.value)}
+                    >
+                      <option value="SEEDED">Seeded · snake order</option>
+                      <option value="RANDOM">Random draw</option>
+                    </select>
+                  </Field>
+                  <Link
+                    className={styles.textLink}
+                    href={`/dashboard/tournaments/${id}#bracket`}
+                  >
+                    Open competition workspace <ArrowRight size={14} />
+                  </Link>
+                </>
+              )}
+            </section>
+            <section
+              id="scoring"
+              data-section="scoring"
+              hidden={active !== "scoring"}
+              aria-label="Scoring and standings"
+            >
+              <p className={styles.intro}>
+                Choose how match results translate into ranking points.
+              </p>
+              <fieldset className={styles.scoringChoices}>
+                <legend>Ranking point system</legend>
+                {(["STANDARD", "MLBB_WEIGHTED"] as const).map((system) => (
+                  <label
+                    key={system}
+                    className={styles.scoringChoice}
+                    data-selected={form.pointSystem === system}
+                  >
+                    <input
+                      type="radio"
+                      name="pointSystem"
+                      value={system}
+                      checked={form.pointSystem === system}
+                      onChange={() => change("pointSystem", system)}
+                    />
+                    <span>
+                      <strong>
+                        {system === "STANDARD" ? "Standard" : "MLBB weighted"}
+                      </strong>
+                      <small>
+                        {system === "STANDARD"
+                          ? "Every series win is worth the same."
+                          : "Reward clean sweeps and close contests."}
+                      </small>
+                    </span>
+                    {form.pointSystem === system && <Check size={18} />}
+                  </label>
+                ))}
+              </fieldset>
+              <div className={styles.pointsTable}>
+                <table>
+                  <caption>Points per team · best-of-3 examples</caption>
+                  <thead>
+                    <tr>
+                      <th>Match result</th>
+                      <th>Standard</th>
+                      <th>MLBB weighted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      ["Win 2–0", 3, 3],
+                      ["Win 2–1", 3, 2],
+                      ["Lose 1–2", 0, 1],
+                      ["Lose 0–2", 0, 0],
+                      ["Draw", 1, 1],
+                      ["Forfeit loss", -1, -1],
+                    ].map(([label, standard, weighted]) => (
+                      <tr key={label}>
+                        <td>{label}</td>
+                        <td data-active={form.pointSystem === "STANDARD"}>
+                          {standard}
+                        </td>
+                        <td data-active={form.pointSystem === "MLBB_WEIGHTED"}>
+                          {weighted}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className={styles.helper}>
+                The same sweep / close-series rule applies to longer series.
+                Forfeit wins and completed byes award 3 points.
+              </p>
+              <div
+                className={scoringChanged ? styles.scoringNotice : styles.note}
+              >
+                <Trophy size={19} />
+                <div>
+                  <strong>
+                    {scoringChanged
+                      ? "Standings will update when you save"
+                      : "Existing results follow your scoring system"}
+                  </strong>
+                  <p>
+                    Changing the system recalculates tournament standings from
+                    recorded results and updates season and monthly ranking
+                    points. Match scores stay intact.
+                  </p>
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-white/5">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Tournament Start Date</label>
-                  <div className="relative">
-                    <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-[#555]" size={16} />
-                    <input
-                      type="datetime-local"
-                      value={dateInputValue}
-                      onChange={(e) => setDate(new Date(e.target.value).toISOString())}
-                      className="w-full bg-white/[0.03] border border-white/10 text-white pl-12 pr-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 transition-all [color-scheme:dark]"
-                      required
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Registration Deadline</label>
-                  <div className="relative">
-                    <Clock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#555]" size={16} />
-                    <input
-                      type="datetime-local"
-                      value={deadlineInputValue}
-                      onChange={(e) => setRegistrationDeadline(new Date(e.target.value).toISOString())}
-                      className="w-full bg-white/[0.03] border border-white/10 text-white pl-12 pr-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 transition-all [color-scheme:dark]"
-                      required
-                    />
-                  </div>
-                </div>
+            </section>
+            <section
+              id="schedule"
+              data-section="schedule"
+              hidden={active !== "schedule"}
+              aria-label="Dates and schedule"
+            >
+              <p className={styles.intro}>
+                Set registration dates and the weekly rhythm of your event.
+              </p>
+              <div className={styles.grid}>
+                <Field label="Tournament starts">
+                  <input
+                    type="datetime-local"
+                    required
+                    value={form.date}
+                    onChange={(e) => change("date", e.target.value)}
+                  />
+                </Field>
+                <Field label="Registration closes">
+                  <input
+                    type="datetime-local"
+                    required
+                    value={form.registrationDeadline}
+                    onChange={(e) =>
+                      change("registrationDeadline", e.target.value)
+                    }
+                  />
+                </Field>
               </div>
-            </div>
-          </GlassCard>
-
-          {/* Card 3: Group Stage Config */}
-          <AnimatePresence>
-            {canConfigureGroupStage && (
-              <GlassCard delay={0.3} className="border-[#e8a000]/20 bg-[#e8a000]/[0.02]">
-                <div className="flex items-center justify-between mb-8">
-                  <div className="flex items-center gap-3">
-                    <div className="w-1.5 h-6 bg-[#e8a000] rounded-full" />
-                    <h2 className="text-lg font-black text-white uppercase tracking-widest flex items-center gap-2">
-                      <Layout size={18} className="text-[#e8a000]" /> Group Stage Parameters
-                    </h2>
-                  </div>
-                  <Link href={`/dashboard/tournaments/${id}#bracket`} className="text-xs text-[#edbb65]">Open draft room</Link>
+              <p className={styles.helper}>
+                Times use your local timezone:{" "}
+                {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+              </p>
+              <div className={styles.divider} />
+              <fieldset className={styles.days}>
+                <legend>Weekly match days</legend>
+                <div>
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                    (day, index) => (
+                      <label key={day}>
+                        <input
+                          type="checkbox"
+                          checked={form.playDaysPerWeek.includes(index)}
+                          onChange={() =>
+                            change(
+                              "playDaysPerWeek",
+                              form.playDaysPerWeek.includes(index)
+                                ? form.playDaysPerWeek.filter(
+                                    (d) => d !== index,
+                                  )
+                                : [...form.playDaysPerWeek, index].sort(),
+                            )
+                          }
+                        />
+                        <span>{day}</span>
+                      </label>
+                    ),
+                  )}
                 </div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Number of Groups</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={16}
-                      value={format === 'ROUND_ROBIN' ? 1 : numGroups}
-                      disabled={format === 'ROUND_ROBIN'}
-                      onChange={(e) => setNumGroups(parseInt(e.target.value, 10) || 1)}
-                      className="w-full bg-black/40 border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 transition-all font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#999] block mb-2">Meetings per pair</label>
-                    <select
-                      value={roundRobinLegs}
-                      onChange={event => setRoundRobinLegs(Number(event.target.value))}
-                      className="w-full bg-black/40 border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 transition-all font-mono"
-                    ><option value={1}>Once · single round robin</option><option value={2}>Twice · double round robin</option></select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#999] block mb-2">Group draw</label>
-                    <select
-                      value={drawMode}
-                      onChange={event => setDrawMode(event.target.value)}
-                      className="w-full bg-black/40 border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 transition-all font-mono"
-                    ><option value="SEEDED">Seeded · snake order</option><option value="RANDOM">Random draw</option></select>
-                  </div>
-                </div>
-
-                <div className="mt-8 p-6 rounded-2xl bg-[#e8a000]/[0.05] border border-[#e8a000]/10 flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div className="flex items-center gap-4 text-[#e8a000]">
-                    <Zap size={24} />
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60">Balanced draw estimate · {registeredTeamsCount} approved teams</p>
-                      <p className="text-xl font-black">{matchesBeforeBracket} series</p>
-                      <p className="text-xs text-gray-400 mt-2">Actual counts update per group in the draft room. Best-of controls games within each series.</p>
-                    </div>
-                  </div>
-                </div>
-              </GlassCard>
-            )}
-          </AnimatePresence>
-
-          {/* Card 4: Prizes & Rules */}
-          <GlassCard delay={0.4}>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-1.5 h-6 bg-[#e8a000] rounded-full" />
-              <h2 className="text-lg font-black text-white uppercase tracking-widest flex items-center gap-2">
-                <ListChecks size={18} className="text-[#e8a000]" /> Rewards & Governance
-              </h2>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Prize Pool Description</label>
+              </fieldset>
+              <Field
+                label="Series per day"
+                hint="Scheduling defaults apply to future drafts; published fixtures keep their kickoff times."
+              >
                 <input
-                  type="text"
-                  value={prizePool}
-                  onChange={(e) => setPrizePool(e.target.value)}
-                  placeholder="e.g. GH₵ 5,000 + Custom Trophy"
-                  className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 focus:bg-white/[0.05] transition-all"
+                  type="number"
+                  required
+                  min={1}
+                  max={48}
+                  value={form.matchesPerDay}
+                  onChange={(e) =>
+                    change("matchesPerDay", Number(e.target.value))
+                  }
                 />
-              </div>
-
-              <div>
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block mb-2">Tournament Rules (One per line)</label>
+              </Field>
+              <div className={styles.divider} />
+              <Field label="Event location">
+                <select
+                  value={form.isOnline ? "online" : "venue"}
+                  onChange={(e) =>
+                    change("isOnline", e.target.value === "online")
+                  }
+                >
+                  <option value="online">Online</option>
+                  <option value="venue">In person / LAN</option>
+                </select>
+              </Field>
+              {!form.isOnline && (
+                <Field label="Venue">
+                  <input
+                    required
+                    value={form.location}
+                    onChange={(e) => change("location", e.target.value)}
+                    placeholder="Venue name and address"
+                  />
+                </Field>
+              )}
+            </section>
+            <section
+              id="rules"
+              data-section="rules"
+              hidden={active !== "rules"}
+              aria-label="Rules and prizes"
+            >
+              <p className={styles.intro}>
+                Give teams the details they need before joining.
+              </p>
+              <Field
+                label="Prize pool"
+                hint="Optional. Include the currency and any additional rewards."
+              >
+                <input
+                  value={form.prizePool}
+                  onChange={(e) => change("prizePool", e.target.value)}
+                  placeholder="e.g. GHS 10,000 + trophies"
+                />
+              </Field>
+              <Field
+                label="Tournament rules"
+                hint="Write one rule per line. Each becomes a separate item on the event page."
+              >
                 <textarea
-                  value={rulesText}
-                  onChange={(e) => setRulesText(e.target.value)}
-                  rows={6}
-                  placeholder={`1. Standard MLBB Tournament Rules apply.\n2. Respect all participants and administrators.\n3. Mandatory 30min check-in before Lobby start.`}
-                  className="w-full bg-white/[0.03] border border-white/10 text-white px-4 py-3 rounded-xl text-sm outline-none focus:border-[#e8a000]/50 focus:bg-white/[0.05] transition-all font-mono leading-relaxed"
+                  rows={10}
+                  value={form.rulesText}
+                  onChange={(e) => change("rulesText", e.target.value)}
+                  placeholder="All players must be registered before the deadline."
                 />
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* Card 5: Media & Visual Assets (Banner & Hero Uploads) */}
-          <GlassCard delay={0.5}>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-1.5 h-6 bg-[#e8a000] rounded-full" />
-              <h2 className="text-lg font-black text-white uppercase tracking-widest flex items-center gap-2">
-                <ImageIcon size={18} className="text-[#e8a000]" /> Visual Assets &amp; Banners
-              </h2>
-            </div>
-
-            <div className="space-y-8">
-              {/* Banner Image Asset */}
-              <div className="space-y-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block">
-                  Tournament Banner Image
-                </label>
-
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={bannerUrlInput}
-                    onChange={(e) => setBannerUrlInput(e.target.value)}
-                    placeholder="https://... (CDN image URL)"
-                    className="flex-1 bg-white/[0.03] border border-white/10 text-white px-4 py-2.5 rounded-xl text-xs outline-none focus:border-[#e8a000]"
-                  />
-                  <label className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs uppercase rounded-xl cursor-pointer transition-all shrink-0 flex items-center gap-2">
-                    <Plus size={14} /> Upload File
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          setBannerFile(file);
-                          const url = URL.createObjectURL(file);
-                          setCurrentBanner(url);
-                        }
-                      }}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-
-                {(bannerFile || currentBanner || bannerUrlInput) && (
-                  <div className="relative rounded-2xl overflow-hidden border border-white/10 aspect-[21/9] bg-black">
-                    <img
-                      src={bannerFile ? URL.createObjectURL(bannerFile) : (bannerUrlInput || currentBanner || "")}
-                      alt="Banner Preview"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Hero Featured Image Asset */}
-              <div className="space-y-4 pt-6 border-t border-white/5">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[#555] block">
-                  Hero Featured Character Image
-                </label>
-
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={heroUrlInput}
-                    onChange={(e) => setHeroUrlInput(e.target.value)}
-                    placeholder="https://... (CDN image URL)"
-                    className="flex-1 bg-white/[0.03] border border-white/10 text-white px-4 py-2.5 rounded-xl text-xs outline-none focus:border-[#e8a000]"
-                  />
-                  <label className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs uppercase rounded-xl cursor-pointer transition-all shrink-0 flex items-center gap-2">
-                    <Plus size={14} /> Upload File
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          setHeroFile(file);
-                          const url = URL.createObjectURL(file);
-                          setCurrentHeroImage(url);
-                        }
-                      }}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-
-                {(heroFile || currentHeroImage || heroUrlInput) && (
-                  <div className="relative rounded-2xl overflow-hidden border border-white/10 h-40 bg-black flex items-center justify-center p-4">
-                    <img
-                      src={heroFile ? URL.createObjectURL(heroFile) : (heroUrlInput || currentHeroImage || "")}
-                      alt="Hero Preview"
-                      className="max-h-full object-contain"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* Action Footer */}
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="flex items-center gap-4 pt-6"
-          >
-            <button
-              type="submit"
-              disabled={submitting || loadingSeasons || uploadingImage}
-              className="flex-1 px-8 py-5 bg-[#e8a000] text-black text-xs font-black uppercase tracking-[0.3em] hover:bg-[#ffb800] disabled:opacity-50 flex items-center justify-center gap-3 rounded-2xl transition-all shadow-xl shadow-[#e8a000]/10 active:scale-[0.98]"
+              </Field>
+            </section>
+            <section
+              id="images"
+              data-section="images"
+              hidden={active !== "images"}
+              aria-label="Event images"
             >
-              {submitting ? <Loader2 size={16} className="animate-spin" /> : <Shield size={16} />}
-              {uploadingImage ? "Uploading Asset..." : submitting ? "Saving Changes..." : "Save Tournament Settings"}
-            </button>
-            <Link
-              href={`/dashboard/tournaments/${id}`}
-              className="px-8 py-5 bg-white/5 border border-white/10 text-white text-xs font-black uppercase tracking-[0.3em] hover:bg-white/10 rounded-2xl transition-all active:scale-[0.98]"
-            >
-              Cancel
-            </Link>
-          </motion.div>
+              <p className={styles.intro}>
+                Make your tournament recognizable across the site.
+              </p>
+              <MediaField
+                label="Tournament banner"
+                hint="A wide image works best. The preview shows the full artwork."
+                value={form.banner}
+                file={bannerFile}
+                onUrl={(url) => change("banner", url)}
+                onFile={setBannerFile}
+              />
+              <div className={styles.divider} />
+              <MediaField
+                label="Featured image"
+                hint="Used as the event's featured artwork."
+                value={form.heroImage}
+                file={heroFile}
+                onUrl={(url) => change("heroImage", url)}
+                onFile={setHeroFile}
+              />
+            </section>
+          </fieldset>
+          <footer className={styles.saveBar}>
+            <div>
+              <span className={dirty ? styles.dirtyDot : styles.savedDot} />
+              <span>
+                {submitting
+                  ? scoringChanged
+                    ? "Saving & recalculating…"
+                    : "Saving changes…"
+                  : dirty
+                    ? "You have unsaved changes"
+                    : "All changes saved"}
+                {scoringChanged && !submitting && (
+                  <small>Standings will be recalculated</small>
+                )}
+              </span>
+            </div>
+            <div className={styles.saveActions}>
+              <button
+                className={styles.secondary}
+                type="button"
+                disabled={!dirty || submitting}
+                onClick={() => {
+                  setForm(saved);
+                  setBannerFile(null);
+                  setHeroFile(null);
+                  setError("");
+                  setSuccess("");
+                }}
+              >
+                Discard
+              </button>
+              <button
+                type="submit"
+                className={styles.primary}
+                disabled={!dirty || submitting}
+              >
+                {submitting ? (
+                  <Loader2 size={15} className={styles.spin} />
+                ) : (
+                  <Save size={15} />
+                )}
+                {submitting ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+          </footer>
         </form>
       </div>
     </div>

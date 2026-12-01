@@ -4,13 +4,13 @@ import {
   requireAdmin,
   apiError,
   apiSuccess,
-  createAuditLog,
   isValidHexColor,
 } from "@/lib/api-utils";
 import { TournamentStatus, TournamentFormat, AdminRoleType } from "@/app/generated/prisma/enums";
 
 import { prisma } from "@/lib/prisma";
 import { invalidatePattern } from '@/lib/redis';
+import { updateTournamentScoring } from '@/lib/tournament-standings';
 
 // GET - Get tournament details by ID or slug
 export async function GET(
@@ -252,24 +252,41 @@ export async function PUT(
       return apiError("No fields to update");
     }
 
-    const updated = await prisma.tournament.update({
-      where: { id },
-      data: updateData,
-    });
-    await invalidatePattern('tournaments:*');
-
-    // Create audit log
-    await createAuditLog(
-      admin.id,
-      "UPDATE_TOURNAMENT",
-      "Tournament",
-      id,
-      JSON.stringify(updateData)
-    );
+    // Re-read under the transaction: repeated saves must not apply points twice.
+    const save = () => prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM tournaments WHERE id = ${id} FOR UPDATE`;
+      const current = await tx.tournament.findUniqueOrThrow({ where: { id } });
+      if (current.deletedAt) throw new Error('Tournament not found');
+      const changesStructure = (body.format !== undefined && body.format !== current.format)
+        || (body.numGroups !== undefined && body.numGroups !== current.numGroups)
+        || (body.roundRobinLegs !== undefined && body.roundRobinLegs !== current.roundRobinLegs);
+      if (changesStructure && await tx.match.count({ where: { tournamentId: id } })) throw new Error('Fixtures are already published. Group structure cannot change after publication.');
+      const updated = await tx.tournament.update({ where: { id }, data: updateData });
+      const scoringChanged = current.pointSystem !== updated.pointSystem;
+      const recalculation = scoringChanged
+        ? await updateTournamentScoring(tx, id, updated.pointSystem, updated.seasonId)
+        : null;
+      await tx.adminAuditLog.create({ data: {
+        actorId: admin.id, action: 'UPDATE_TOURNAMENT', targetType: 'Tournament', targetId: id,
+        details: JSON.stringify({ ...updateData, standingsRecalculated: scoringChanged }),
+      } });
+      return { updated, scoringChanged, recalculation };
+    }, { isolationLevel: 'Serializable', timeout: 30000 });
+    let result;
+    for (let attempt = 0; ; attempt++) {
+      try { result = await save(); break; }
+      catch (error) {
+        if (attempt < 2 && error && typeof error === 'object' && 'code' in error && error.code === 'P2034') continue;
+        throw error;
+      }
+    }
+    await Promise.all([invalidatePattern('tournaments:*'), ...(result.scoringChanged ? [invalidatePattern('leaderboard:teams:*')] : [])]);
 
     return apiSuccess({
-      message: "Tournament updated successfully",
-      tournament: updated,
+      message: result.scoringChanged ? "Settings saved and standings recalculated successfully" : "Tournament settings saved",
+      tournament: result.updated,
+      standingsRecalculated: result.scoringChanged,
+      recalculation: result.recalculation,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to update tournament";
