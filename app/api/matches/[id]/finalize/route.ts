@@ -46,19 +46,35 @@ export async function POST(
 
     const seasonId = match.tournament?.seasonId;
 
-    // Get unique player IDs from performances
-    const playerIds = [...new Set(match.performances.map((p) => p.playerId))];
+    // Include players removed while correcting a lineup, so their old totals are cleared.
+    const edits = await prisma.adminAuditLog.findMany({
+      where: { targetId: matchId, targetType: 'Match', action: 'SAVE_MATCH_PERFORMANCE' },
+      select: { details: true },
+    });
+    const affectedIds = edits.flatMap(edit => {
+      try {
+        const data = JSON.parse(edit.details || '{}');
+        return Array.isArray(data.affectedPlayerIds)
+          ? data.affectedPlayerIds.filter((id: unknown): id is string => typeof id === 'string')
+          : [];
+      } catch { return []; }
+    });
+    const affectedPlayers = await prisma.player.findMany({
+      where: { id: { in: affectedIds } }, select: { id: true },
+    });
+    const playerIds = [...new Set([
+      ...match.performances.map(p => p.playerId), ...affectedPlayers.map(p => p.id),
+    ])];
 
     // Compute per-game winners from performances (each performance has .won boolean)
     const winsByTeam: Record<string, number> = {};
     const games = [...new Set(match.performances.map((p) => p.gameNumber))];
     for (const g of games) {
       const perfs = match.performances.filter((p) => p.gameNumber === g);
-      // Determine which team won this game by counting 'won' occurrences per player's team
+      // Use the side recorded for this game, even if a player later transfers teams.
       const teamWinCounts: Record<string, number> = {};
       for (const p of perfs) {
-        // use player.teamId if available
-        const tid = p.player?.teamId || null;
+        const tid = p.side === 'BLUE' ? match.teamA.id : match.teamB?.id;
         if (p.won && tid) {
           teamWinCounts[tid] = (teamWinCounts[tid] || 0) + 1;
         }
@@ -151,11 +167,8 @@ async function updatePlayerStats(playerId: string, seasonId?: string | null) {
     },
   });
 
-  if (!performances.length) return;
-
   // Calculate totals
   const totalKills = performances.reduce((sum, p) => sum + p.kills, 0);
-  const totalDeaths = performances.reduce((sum, p) => sum + p.deaths, 0);
   const totalAssists = performances.reduce((sum, p) => sum + p.assists, 0);
   const totalGames = performances.length;
   const wins = performances.filter((p) => p.won).length;
@@ -181,7 +194,7 @@ async function updatePlayerStats(playerId: string, seasonId?: string | null) {
   const totalDeathsAdjusted = performances.reduce((sum, p) => sum + Math.max(1, p.deaths), 0);
   const numerator = totalKills + totalAssists * ASSIST_WEIGHT + PRIOR_NUM;
   const denominator = totalDeathsAdjusted + PRIOR_DEN;
-  const kda = numerator / denominator;
+  const kda = totalGames ? numerator / denominator : 0;
   
   // Calculate win rate as decimal (0-1) for UI compatibility
   const winRate = totalGames > 0 ? wins / totalGames : 0;
@@ -219,9 +232,10 @@ async function updatePlayerStats(playerId: string, seasonId?: string | null) {
       },
     });
 
-    if (seasonPerformances.length) {
+    if (!seasonPerformances.length) {
+      await prisma.playerMvpRanking.deleteMany({ where: { playerId, seasonId } });
+    } else {
       const seasonKills = seasonPerformances.reduce((sum, p) => sum + p.kills, 0);
-      const seasonDeaths = seasonPerformances.reduce((sum, p) => sum + p.deaths, 0);
       const seasonAssists = seasonPerformances.reduce((sum, p) => sum + p.assists, 0);
       const seasonGames = seasonPerformances.length;
       const seasonWins = seasonPerformances.filter((p) => p.won).length;

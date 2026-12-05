@@ -1,0 +1,10 @@
+# Matchday artwork
+
+Asset: `matchday-atmosphere.webp` (1536 × 1024), generated with the built-in image generation tool and encoded as WebP for the fixture flyer. Player photographs, logos, dates, headings and all fixtures are composited from the app data at export time. The reference's people, sponsors and MPL branding are not part of this asset.
+
+## Generation prompt
+
+Use case: ads-marketing.
+Asset type: Background plate for a premium esports matchday poster; the actual player photographs, Botsville logo, headings and fixture data will be composited in code afterward.
+Create a polished landscape 3:2 background ONLY, with no people, no faces, no logos, no letters, no numbers and no typography. Design direction: premium Asian professional mobile esports league campaign, a textured vermilion red and charcoal architectural collage across the upper 70 percent. Dramatic red brutalist arena silhouettes in a very dark urban scene, diagonal graphic lines, subtle gritty paper grain, screen-printed red halftone, red light leaking through an abstract architectural center. The central top area must remain dark uncluttered and usable behind a logo and the silhouettes of four real players. A subtle chrome circular industrial ornamental arc near the central upper area is okay, but no trophy or lettering.
+At the lower left and lower right edges place large elegant white sculptural orchids, folded white paper ribbons and polished silver metallic curves, softly lit as photoreal 3D objects. These should frame the center only and occupy the outermost 18 percent of the width. White mist and white paper transition across the lower quarter into a clean warm-white base. The entire bottom central rectangle is quiet, flat warm-white space to receive the schedule panel. Keep the decorative clusters natural and expensive-looking; vivid rich red, ink black, pearlescent white, satin chrome. Crisp high-end print campaign art direction. No text, no sponsor brands, no watermark, no prebuilt UI, no fixture boxes.

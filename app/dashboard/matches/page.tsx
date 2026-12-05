@@ -1077,10 +1077,10 @@ function DashboardMatchesContent() {
                               {canScore && (
                                 <Link
                                   href={`/dashboard/matches/${m.id}`}
-                                  className="px-1.5 py-1 rounded border border-white/10 text-zinc-400 hover:border-[#e8a000] hover:text-[#e8a000] text-[10px] font-bold uppercase transition-colors"
-                                  title="Enter Player KDA stats"
+                                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-white/15 text-zinc-200 hover:border-[#e8a000] hover:text-[#e8a000] text-[10px] font-bold transition-colors"
+                                  title="Enter player stats or read a scoreboard screenshot"
                                 >
-                                  <BarChart3 size={10} />
+                                  <BarChart3 size={12} /> Player stats
                                 </Link>
                               )}
 

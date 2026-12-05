@@ -1,231 +1,178 @@
 import { NextRequest } from "next/server";
-import {
-
-  requireActiveUser,
-  apiError,
-  apiSuccess,
-} from "@/lib/api-utils";
-import { TeamSide, AdminRoleType } from "@/app/generated/prisma/enums";
-
+import { requireActiveUser, apiError, apiSuccess } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
+import {
+  MATCH_STATS_ROLES,
+  MatchStatsError,
+  savePerformances,
+  validatePerformances,
+} from "@/lib/match-performance";
 
-// GET - Get match performances
-export async function GET(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+type Context = { params: Promise<{ id: string }> };
+const fail = (error: unknown) => {
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    error.code === "P2034"
+  ) {
+    return apiError(
+      "This match or roster changed while saving. Reload and review your entries before trying again.",
+      409,
+    );
+  }
+  const message =
+    error instanceof Error ? error.message : "Unable to save match stats.";
+  return apiError(
+    message,
+    error instanceof MatchStatsError
+      ? error.status
+      : message === "Unauthorized"
+        ? 401
+        : message.startsWith("Forbidden")
+          ? 403
+          : 500,
+  );
+};
+async function referee() {
+  const user = await requireActiveUser();
+  if (!user.role || !MATCH_STATS_ROLES.includes(user.role))
+    throw new MatchStatsError(
+      "Only referees and tournament staff can edit match stats.",
+      403,
+    );
+  return user;
+}
+export async function GET(_request: NextRequest, context: Context) {
   try {
     const { id } = await context.params;
-
-    const performances = await prisma.matchPerformance.findMany({
-      where: { matchId: id },
-      include: {
-        player: {
-          select: {
-            id: true,
-            ign: true,
-            role: true,
-            team: {
-              select: {
-                id: true,
-                name: true,
-                tag: true,
-              },
+    return apiSuccess(
+      await prisma.matchPerformance.findMany({
+        where: { matchId: id },
+        include: {
+          player: {
+            select: {
+              id: true,
+              ign: true,
+              role: true,
+              teamId: true,
+              team: { select: { id: true, name: true, tag: true } },
             },
           },
         },
-      },
-      orderBy: [{ gameNumber: "asc" }, { player: { role: "asc" } }],
-    });
-
-    return apiSuccess(performances);
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch performances";
-    console.error("Get performances error:", error);
-    return apiError(message, 500);
+        orderBy: [
+          { gameNumber: "asc" },
+          { side: "asc" },
+          { player: { ign: "asc" } },
+        ],
+      }),
+    );
+  } catch (error) {
+    return fail(error);
   }
 }
-
-// POST - Record match performance
-export async function POST(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, context: Context) {
   try {
-    const user = await requireActiveUser();
+    const user = await referee();
     const { id } = await context.params;
     const body = await request.json();
-    const { performances } = body; // Array of performance objects
-
-    if (!performances || !Array.isArray(performances)) {
-      return apiError("Performances array is required");
-    }
-
-    const match = await prisma.match.findUnique({
-      where: { id },
-      include: {
-        teamA: true,
-        teamB: true,
-      },
-    });
-
-    if (!match) {
-      return apiError("Match not found", 404);
-    }
-
-    // Only referees and tournament admins can record performance
-    const isReferee = user.role === AdminRoleType.REFEREE || user.role === AdminRoleType.COMMENTATOR || user.role === AdminRoleType.TOURNAMENT_ADMIN || user.role === AdminRoleType.SUPER_ADMIN;
-
-
-    if (!isReferee) {
-      return apiError("Only referees can record match performance", 403);
-    }
-
-    interface PerformanceInput {
-      playerId: string;
-      hero: string;
-      kills: number;
-      deaths: number;
-      assists: number;
-      side: string;
-      won: boolean;
-      isMvp?: boolean;
-      maniacs?: number;
-      savages?: number;
-      gameNumber: string | number;
-    }
-
-    // Group performances by gameNumber so we can apply upserts per game atomically
-    const byGame: Record<number, PerformanceInput[]> = {};
-    for (const perf of performances as PerformanceInput[]) {
-      const { gameNumber } = perf;
-      const g = typeof gameNumber === 'string' ? parseInt(gameNumber) : gameNumber;
-      if (!byGame[g]) byGame[g] = [];
-      byGame[g].push(perf);
-    }
-
-    const results: unknown[] = [];
-
-    for (const gameNumStr of Object.keys(byGame)) {
-      const gameNumber = parseInt(gameNumStr);
-      const group = byGame[gameNumber];
-
-      // Validate all records in group first
-      const incomingPlayerIds = [] as string[];
-      for (const perf of group) {
-        const { playerId, hero, kills, deaths, assists, side, won } = perf;
-        if (!playerId || !hero || kills === undefined || deaths === undefined || assists === undefined || side === undefined || won === undefined) {
-          return apiError("All performance fields are required");
-        }
-
-        // Verify player belongs to one of the teams
-        const player = await prisma.player.findUnique({ where: { id: playerId } });
-        if (!player || (player.teamId !== match.teamAId && player.teamId !== match.teamBId)) {
-          return apiError(`Player ${playerId} is not part of this match`);
-        }
-
-        incomingPlayerIds.push(playerId);
-      }
-
-      // Run transaction: delete removed player performances for this game, then upsert incoming ones
-      const txOps = [];
-
-      txOps.push(
-        prisma.matchPerformance.deleteMany({
+    const result = await prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM matches WHERE id = ${id} FOR UPDATE`;
+        const match = await tx.match.findUnique({ where: { id } });
+        if (!match) throw new MatchStatsError("Match not found.", 404);
+        if (
+          body.expectedUpdatedAt &&
+          body.expectedUpdatedAt !== match.updatedAt.toISOString()
+        )
+          throw new MatchStatsError(
+            "This match changed in another session. Reload it before saving.",
+            409,
+          );
+        const rows = validatePerformances(
+          body.performances,
+          match,
+          body.winnerId,
+        );
+        const previous = await tx.matchPerformance.findMany({
           where: {
             matchId: id,
-            gameNumber,
-            playerId: { notIn: incomingPlayerIds },
+            gameNumber: { in: [...new Set(rows.map((row) => row.gameNumber))] },
           },
-        })
-      );
-
-      for (const perf of group) {
-        const { playerId, hero, kills, deaths, assists, isMvp, side, won } = perf;
-        txOps.push(
-          prisma.matchPerformance.upsert({
-            where: {
-              matchId_gameNumber_playerId: {
-                matchId: id,
-                gameNumber,
-                playerId,
-              },
-            },
-            update: {
-              hero,
-              kills: typeof kills === 'string' ? parseInt(kills) : kills || 0,
-              deaths: typeof deaths === 'string' ? parseInt(deaths) : deaths || 0,
-              assists: typeof assists === 'string' ? parseInt(assists) : assists || 0,
-              isMvp: Boolean(isMvp),
-              maniacs: typeof perf.maniacs === 'number' ? perf.maniacs : 0,
-              savages: typeof perf.savages === 'number' ? perf.savages : 0,
-              side: side === "A" || side === "BLUE" ? TeamSide.BLUE : TeamSide.RED,
-              won: Boolean(won),
-            },
-            create: {
-              matchId: id,
-              gameNumber,
-              playerId,
-              hero,
-              kills: typeof kills === 'string' ? parseInt(kills) : kills || 0,
-              deaths: typeof deaths === 'string' ? parseInt(deaths) : deaths || 0,
-              assists: typeof assists === 'string' ? parseInt(assists) : assists || 0,
-              isMvp: Boolean(isMvp),
-              maniacs: typeof perf.maniacs === 'number' ? perf.maniacs : 0,
-              savages: typeof perf.savages === 'number' ? perf.savages : 0,
-              side: side === "A" || side === "BLUE" ? TeamSide.BLUE : TeamSide.RED,
-              won: Boolean(won),
-            },
-          })
-        );
-      }
-
-      const txResults = await prisma.$transaction(txOps);
-      // collect upserted results (filter create/update results)
-      for (const r of txResults) {
-        if (Array.isArray(r)) continue;
-        if (r && typeof r === 'object' && 'id' in r) results.push(r);
-      }
-    }
-
-    return apiSuccess({ message: "Performances saved", performances: results }, 200);
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to record performance";
-    if (message === "Unauthorized") return apiError("Unauthorized", 401);
-    console.error("Record performance error:", error);
-    return apiError(message, 500);
+          select: { playerId: true },
+        });
+        const saved = await savePerformances(tx, match, rows);
+        await tx.adminAuditLog.create({
+          data: {
+            actorId: user.id,
+            action: "SAVE_MATCH_PERFORMANCE",
+            targetType: "Match",
+            targetId: id,
+            details: JSON.stringify({
+              games: [...new Set(rows.map((row) => row.gameNumber))],
+              entries: rows.length,
+              affectedPlayerIds: [
+                ...new Set([...previous, ...rows].map((row) => row.playerId)),
+              ],
+            }),
+          },
+        });
+        return saved;
+      },
+      { isolationLevel: "Serializable", timeout: 30000 },
+    );
+    return apiSuccess({
+      message:
+        "Game stats saved. Finalize the match to refresh player leaderboards.",
+      ...result,
+    });
+  } catch (error) {
+    return fail(error);
   }
 }
-
-// DELETE - remove performances for a specific gameNumber
-export async function DELETE(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: NextRequest, context: Context) {
   try {
-    const user = await requireActiveUser();
+    const user = await referee();
     const { id } = await context.params;
     const body = await request.json();
-    const { gameNumber } = body;
-
-    if (gameNumber === undefined) return apiError('gameNumber is required');
-
-    const match = await prisma.match.findUnique({ where: { id } });
-    if (!match) return apiError('Match not found', 404);
-
-    const isReferee = user.role === AdminRoleType.REFEREE || user.role === AdminRoleType.COMMENTATOR || user.role === AdminRoleType.TOURNAMENT_ADMIN || user.role === AdminRoleType.SUPER_ADMIN;
-    if (!isReferee) return apiError('Only referees can remove performances', 403);
-
-    const gm = parseInt(gameNumber as any);
-    const deleted = await prisma.matchPerformance.deleteMany({ where: { matchId: id, gameNumber: gm } });
-
-    return apiSuccess({ message: `Deleted ${deleted.count} performances for game ${gm}` });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Failed to delete performances';
-    console.error('Delete performances error:', error);
-    return apiError(message, 500);
+    const gameNumber = Number(body.gameNumber);
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM matches WHERE id = ${id} FOR UPDATE`;
+      const match = await tx.match.findUnique({ where: { id } });
+      if (!match) throw new MatchStatsError("Match not found.", 404);
+      if (
+        !Number.isInteger(gameNumber) ||
+        gameNumber < 1 ||
+        gameNumber > match.bestOf
+      )
+        throw new MatchStatsError("Choose a valid game number.");
+      const previous = await tx.matchPerformance.findMany({
+        where: { matchId: id, gameNumber },
+        select: { playerId: true },
+      });
+      const deleted = await tx.matchPerformance.deleteMany({
+        where: { matchId: id, gameNumber },
+      });
+      await tx.match.update({ where: { id }, data: { statsFinalized: false } });
+      await tx.adminAuditLog.create({
+        data: {
+          actorId: user.id,
+          action: "SAVE_MATCH_PERFORMANCE",
+          targetType: "Match",
+          targetId: id,
+          details: JSON.stringify({
+            games: [gameNumber],
+            entries: 0,
+            affectedPlayerIds: previous.map((row) => row.playerId),
+          }),
+        },
+      });
+      return deleted;
+    });
+    return apiSuccess({
+      message: `Deleted ${result.count} player entries for game ${gameNumber}.`,
+    });
+  } catch (error) {
+    return fail(error);
   }
 }
-
-
-

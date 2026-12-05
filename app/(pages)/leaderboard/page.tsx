@@ -1,19 +1,16 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element */
-
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Shield, Zap, Swords, Star, Target, Wind, Crown,
-  TrendingUp, TrendingDown, Minus, Trophy, Flame,
-  Loader2, Calendar, ChevronLeft, ChevronRight,
-  ChevronDown, ChevronUp, Medal, Brain, ArrowRight
+  Shield, Zap, Swords, Star, Target, Wind, Crown, Trophy,
+  Loader2, Calendar, ChevronLeft, ChevronRight, Medal, Brain,
+  ArrowRight, ArrowUpRight, Users, AlertCircle, Download,
 } from 'lucide-react';
-import { optimizeImageUrl } from '@/lib/image-utils';
+import StandingsTable, { type StandingRow } from './StandingsTable';
+import styles from './leaderboard.module.css';
 
-// ── MLBB Role meta ─────────────────────────────────────────
 const ROLE_META: Record<string, { color: string; icon: React.ReactNode }> = {
   EXP: { color: '#e8a000', icon: <Swords size={12} /> },
   JUNGLE: { color: '#e84040', icon: <Zap size={12} /> },
@@ -28,545 +25,259 @@ const ROLE_META: Record<string, { color: string; icon: React.ReactNode }> = {
   GOLD: { color: '#e8a000', icon: <Target size={12} /> },
 };
 
-// ── Types ──────────────────────────────────────────────────
-// (Same as original but condensed for brevity)
-interface ApiTeamStanding {
-  id: string; rank: number; wins: number; losses: number; points: number; tier: string;
-  team: { id: string; name: string; tag: string; logo: string | null; color: string | null; totalPrizeMoney: number; };
-  tournamentBreakdown: Array<{ tournamentId: string; tournamentName: string; points: number }>;
-}
 interface ApiPlayerRanking {
   id: string; rank: number; mvpCount: number; kda: number; winRate: number; hero?: string | null;
   player: { id: string; ign: string; role: string; photo: string | null; team?: { id: string; name: string; tag: string; color: string | null }; signatureHero?: string; user?: { photo: string | null } };
 }
 interface ApiHeroMeta { id: string; heroName: string; role: string; pickRate: number; banRate: number; winRate: number; tier: string; }
-interface SeasonStanding {
-  id: string; rank: number; previousRank: number | null; wins: number; losses: number; forfeits: number; points: number; streak: string | null; tier: string;
-  team: { id: string; name: string; tag: string; logo: string | null; color: string | null };
-  tournamentBreakdown: Array<{ tournamentId: string; tournamentName: string; points: number }>;
-}
-interface MonthlyRow { id: string; rank: number | null; wins: number; losses: number; forfeits: number; points: number; team: { id: string; name: string; tag: string; logo: string | null; color: string | null }; }
+interface MonthlyRow extends Omit<StandingRow, 'rank'> { rank: number | null; }
 interface ActiveSeason { id: string; name: string; status: string; }
 interface Tournament { id: string; name: string; status: string; }
-interface TournamentStandingRow { id: string; wins: number; losses: number; draws: number; groupPoints: number; team: { id: string; name: string; tag: string; color: string | null; logo: string | null; }; }
+interface TournamentStandingRow extends StandingRow { groupPoints: number; draws: number; }
+interface SeasonPayload { cumulative: StandingRow[]; monthly: Record<string, MonthlyRow[]>; }
 
-// ── Helpers ────────────────────────────────────────────────
-const RankDelta = ({ curr, prev }: { curr: number; prev: number | null }) => {
-  if (!prev || prev === 0) return <Minus size={10} className="text-white/20" />;
-  const d = prev - curr;
-  if (d > 0) return <span className="flex items-center text-[#27ae60] text-[10px] font-bold"><TrendingUp size={10} className="mr-0.5" />{d}</span>;
-  if (d < 0) return <span className="flex items-center text-[#e84040] text-[10px] font-bold"><TrendingDown size={10} className="mr-0.5" />{Math.abs(d)}</span>;
-  return <Minus size={10} className="text-white/20" />;
-};
-
-const TierBadge = ({ tier }: { tier: string }) => {
-  const colors: Record<string, string> = { 'S_PLUS': '#e8a000', 'S+': '#e8a000', S: '#e8a000', A: '#4a90d9', B: '#9b59b6', C: '#555' };
-  const c = colors[tier] ?? '#555';
-  return (
-    <span className="text-[9px] font-black px-1.5 py-0.5 rounded-sm uppercase" style={{ color: c, background: `${c}22`, border: `1px solid ${c}44` }}>
-      {tier === 'S_PLUS' ? 'S+' : tier}
-    </span>
-  );
-};
-
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 type Tab = 'season' | 'standings' | 'players' | 'meta';
+type DataErrors = Partial<Record<Tab | 'tournaments', string>>;
+const TABS = [
+  { id: 'season', label: 'Team rankings', icon: Trophy },
+  { id: 'standings', label: 'Team overview', icon: Users },
+  { id: 'players', label: 'Players', icon: Medal },
+  { id: 'meta', label: 'Hero meta', icon: Zap },
+] as const;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+async function readJson<T>(url: string, signal: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal, cache: 'no-store' });
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  const data = await res.json();
+  return data?.data ?? data;
+}
+
+function TierBadge({ tier }: { tier: string }) {
+  const colors: Record<string, string> = { S_PLUS: '#e8a000', 'S+': '#e8a000', S: '#e8a000', A: '#4a90d9', B: '#9b59b6', C: '#888' };
+  const c = colors[tier] ?? '#888';
+  return <span className="text-[9px] font-black px-1.5 py-0.5 rounded-sm uppercase" style={{ color: c, background: `${c}22`, border: `1px solid ${c}44` }}>{tier === 'S_PLUS' ? 'S+' : tier}</span>;
+}
+
+function EmptyState({ error, title, description, onRetry }: { error?: boolean; title: string; description: string; onRetry?: () => void }) {
+  return <div className={styles.emptyState} role={error ? 'alert' : 'status'}>
+    {error ? <AlertCircle size={28} /> : <Trophy size={28} />}
+    <h3>{title}</h3><p>{description}</p>
+    {onRetry && <button onClick={onRetry}>Try again</button>}
+  </div>;
+}
 
 export default function LeaderboardPage() {
   const [tab, setTab] = useState<Tab>('season');
   const [seasonTab, setSeasonTab] = useState<'cumulative' | 'monthly' | 'tournaments'>('cumulative');
-
   const [activeSeason, setActiveSeason] = useState<ActiveSeason | null>(null);
-  const [seasonStandings, setSeasonStandings] = useState<SeasonStanding[]>([]);
+  const [seasonStandings, setSeasonStandings] = useState<StandingRow[]>([]);
   const [monthlyData, setMonthlyData] = useState<Record<string, MonthlyRow[]>>({});
-  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('');
+  const [selectedMonthKey, setSelectedMonthKey] = useState('');
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
-  const [selectedTournamentId, setSelectedTournamentId] = useState<string>('');
+  const [selectedTournamentId, setSelectedTournamentId] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState('');
   const [tournamentStandings, setTournamentStandings] = useState<Record<string, TournamentStandingRow[]>>({});
   const [loadingTournament, setLoadingTournament] = useState(false);
-  const [standings, setStandings] = useState<ApiTeamStanding[]>([]);
+  const [tournamentError, setTournamentError] = useState(false);
+  const [tournamentReload, setTournamentReload] = useState(0);
+  const [standings, setStandings] = useState<StandingRow[]>([]);
   const [playerRankings, setPlayerRankings] = useState<ApiPlayerRanking[]>([]);
   const [heroMeta, setHeroMeta] = useState<ApiHeroMeta[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedRole, setSelectedRole] = useState<string>('ALL');
-  const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null);
-
-  useEffect(() => { fetchAll(); }, []);
-
-  const fetchAll = async () => {
-    setLoading(true);
-    try {
-      const [seasonsRes, standingsRes, playersRes, heroesRes] = await Promise.all([
-        fetch('/api/seasons?status=ACTIVE'),
-        fetch('/api/leaderboards/teams'),
-        fetch('/api/leaderboards/players'),
-        fetch('/api/leaderboards/heroes'),
-      ]);
-      const [seasonsData, standingsData, playersData, heroesData] = await Promise.all([
-        seasonsRes.json(), standingsRes.json(), playersRes.json(), heroesRes.json(),
-      ]);
-
-      const seasons: ActiveSeason[] = Array.isArray(seasonsData) ? seasonsData : (seasonsData?.data ?? []);
-      const active = seasons[0] ?? null;
-      setActiveSeason(active);
-
-      if (active) {
-        const sRes = await fetch(`/api/seasons/${active.id}/standings`);
-        const sData = await sRes.json();
-        const payload = sData?.data ?? sData ?? {};
-        setSeasonStandings(payload?.cumulative ?? []);
-        const grouped: Record<string, MonthlyRow[]> = payload?.monthly ?? {};
-        setMonthlyData(grouped);
-        const keys = Object.keys(grouped).sort();
-        if (keys.length) setSelectedMonthKey(keys[keys.length - 1]);
-
-        const tRes = await fetch(`/api/tournaments?seasonId=${active.id}`);
-        const tData = await tRes.json();
-        const tournamentList = tData?.data?.tournaments ?? tData?.tournaments ?? [];
-        setTournaments(tournamentList);
-        if (tournamentList.length > 0) setSelectedTournamentId(tournamentList[0].id);
-      }
-
-      if (standingsData?.standings) setStandings(standingsData.standings);
-      if (playersData?.rankings) setPlayerRankings(playersData.rankings);
-      if (heroesData?.heroes) setHeroMeta(heroesData.heroes);
-    } catch (err) {
-      console.error('Leaderboard fetch error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [errors, setErrors] = useState<DataErrors>({});
+  const [reload, setReload] = useState(0);
+  const [selectedRole, setSelectedRole] = useState('ALL');
+  const [activeRoleIndex, setActiveRoleIndex] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState<{ key: string; message: string; error: boolean } | null>(null);
 
   useEffect(() => {
-    if (selectedTournamentId && seasonTab === 'tournaments') {
-      fetchTournamentStandings(selectedTournamentId);
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      setLoading(true);
+      setErrors({});
+      const failures: DataErrors = {};
+      const [seasons, teams, players, heroes] = await Promise.allSettled([
+        readJson<ActiveSeason[]>('/api/seasons?status=ACTIVE', signal),
+        readJson<{ standings: StandingRow[] }>('/api/leaderboards/teams', signal),
+        readJson<{ rankings: ApiPlayerRanking[] }>('/api/leaderboards/players', signal),
+        readJson<{ heroes: ApiHeroMeta[] }>('/api/leaderboards/heroes', signal),
+      ]);
+      if (signal.aborted) return;
+      if (teams.status === 'fulfilled') setStandings(teams.value.standings ?? []);
+      else failures.standings = 'Team rankings could not be loaded.';
+      if (players.status === 'fulfilled') setPlayerRankings(players.value.rankings ?? []);
+      else failures.players = 'Player rankings could not be loaded.';
+      if (heroes.status === 'fulfilled') setHeroMeta(heroes.value.heroes ?? []);
+      else failures.meta = 'Hero statistics could not be loaded.';
+      const active = seasons.status === 'fulfilled' ? seasons.value[0] ?? null : null;
+      setActiveSeason(active);
+      if (seasons.status === 'rejected') failures.season = 'The active season could not be loaded.';
+      if (active) {
+        const [season, events] = await Promise.allSettled([
+          readJson<SeasonPayload>(`/api/seasons/${active.id}/standings`, signal),
+          readJson<{ tournaments: Tournament[] }>(`/api/tournaments?seasonId=${active.id}`, signal),
+        ]);
+        if (signal.aborted) return;
+        if (season.status === 'fulfilled') {
+          setSeasonStandings(season.value.cumulative ?? []);
+          const monthly = season.value.monthly ?? {};
+          setMonthlyData(monthly);
+          const keys = Object.keys(monthly).sort();
+          setSelectedMonthKey(current => keys.includes(current) ? current : keys[keys.length - 1] ?? '');
+        } else failures.season = 'Season standings could not be loaded.';
+        if (events.status === 'fulfilled') {
+          const list = events.value.tournaments ?? [];
+          setTournaments(list);
+          setSelectedTournamentId(current => list.some(t => t.id === current) ? current : list[0]?.id ?? '');
+        } else failures.tournaments = 'Tournaments could not be loaded.';
+      } else {
+        setSeasonStandings([]);
+        setMonthlyData({});
+        setTournaments([]);
+        setSelectedTournamentId('');
+      }
+      setErrors(failures);
+      setLoading(false);
     }
-  }, [selectedTournamentId, seasonTab]);
+    void load();
+    return () => controller.abort();
+  }, [reload]);
 
-  const fetchTournamentStandings = async (id: string) => {
-    setLoadingTournament(true);
-    try {
-      const res = await fetch(`/api/tournaments/${id}/standings`);
-      const data = await res.json();
-      setTournamentStandings(data.groups || {});
-    } catch (err) {
-      console.error('Failed to fetch tournament standings:', err);
-    } finally {
-      setLoadingTournament(false);
+  useEffect(() => {
+    if (!selectedTournamentId || seasonTab !== 'tournaments') return;
+    const controller = new AbortController();
+    async function loadGroup() {
+      setLoadingTournament(true);
+      setTournamentError(false);
+      setTournamentStandings({});
+      try {
+        const data = await readJson<{ groups: Record<string, TournamentStandingRow[]> }>(`/api/tournaments/${selectedTournamentId}/standings`, controller.signal);
+        if (!controller.signal.aborted) setTournamentStandings(data.groups ?? {});
+      } catch {
+        if (!controller.signal.aborted) setTournamentError(true);
+      } finally {
+        if (!controller.signal.aborted) setLoadingTournament(false);
+      }
     }
-  };
+    void loadGroup();
+    return () => controller.abort();
+  }, [selectedTournamentId, seasonTab, tournamentReload]);
 
   const monthKeys = Object.keys(monthlyData).sort();
   const currentMonthIdx = monthKeys.indexOf(selectedMonthKey);
-  const currentMonthRows = monthlyData[selectedMonthKey] ?? [];
-  const parsedMonth = selectedMonthKey ? (() => {
-    const [y, m] = selectedMonthKey.split('-');
-    return `${MONTH_NAMES[parseInt(m) - 1]} ${y}`;
-  })() : '';
+  const currentMonthRows = (monthlyData[selectedMonthKey] ?? []).map((row, index) => ({ ...row, rank: row.rank ?? index + 1 }));
+  const [year, month] = selectedMonthKey.split('-');
+  const parsedMonth = selectedMonthKey ? `${MONTH_NAMES[Number(month) - 1]} ${year}` : 'No monthly records';
+  const uniqueStandings = Array.from(new Map(standings.map(row => [row.team.id, row])).values());
+  const groups = Object.keys(selectedTournamentId ? tournamentStandings : {}).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const activeGroup = groups.includes(selectedGroup) ? selectedGroup : groups[0] ?? '';
+  const groupRows = (tournamentStandings[activeGroup] ?? []).map((row, index) => ({ ...row, rank: row.rank ?? index + 1, points: row.groupPoints }));
+  const selectedTournament = tournaments.find(event => event.id === selectedTournamentId);
+  const rows = tab === 'standings' ? uniqueStandings : seasonTab === 'monthly' ? currentMonthRows : seasonTab === 'tournaments' ? groupRows : seasonStandings;
+  const variant = tab === 'standings' ? 'overview' : seasonTab === 'tournaments' ? 'group' : seasonTab === 'monthly' ? 'monthly' : 'season';
+  const isTeamView = tab === 'season' || tab === 'standings';
+  const isGroupView = tab === 'season' && seasonTab === 'tournaments';
+  const boardLabel = tab === 'standings' ? 'All teams' : seasonTab === 'monthly' ? parsedMonth : isGroupView ? activeGroup || 'Group stage' : activeSeason?.name || 'Botsville';
+  const boardContext = isGroupView ? selectedTournament?.name || 'Tournament standings' : activeSeason?.name || 'Season standings';
+  const dataError = isGroupView ? errors.tournaments || (!activeSeason && errors.season) : errors[tab];
+  const busy = loading || (isGroupView && !!selectedTournamentId && loadingTournament);
+  const exportKey = `${tab}-${seasonTab}-${selectedTournamentId}-${activeGroup}-${selectedMonthKey}`;
+  const canExport = isTeamView && !busy && !dataError && !(isGroupView && tournamentError) && rows.length > 0;
 
-  const uniqueStandings = Array.from(new Map(standings.map((e) => [e.team.id, e])).values());
-
-  // Player Slider Logic
-  const roles = Array.from(new Set(playerRankings.map((p) => p.player.role))).filter(Boolean);
-  const roleTopList = roles.map((role) => {
-    const sorted = playerRankings.filter(p => p.player.role === role).slice().sort((a, b) => {
-      if (b.mvpCount !== a.mvpCount) return b.mvpCount - a.mvpCount;
-      if (b.kda !== a.kda) return b.kda - a.kda;
-      return b.winRate - a.winRate;
-    });
+  async function handleExport() {
+    if (!canExport || exporting) return;
+    setExporting(true);
+    setExportNotice(null);
+    try {
+      const { exportStandingsPng } = await import('./export-standings');
+      const { missingLogos } = await exportStandingsPng({ rows, label: boardLabel, context: boardContext, variant });
+      setExportNotice({ key: exportKey, message: missingLogos ? 'PNG downloaded. Unavailable logos were replaced with team initials.' : `PNG downloaded · ${boardLabel}`, error: false });
+    } catch {
+      setExportNotice({ key: exportKey, message: 'Could not export the PNG. Please try again.', error: true });
+    } finally {
+      setExporting(false);
+    }
+  }
+  const roles = Array.from(new Set(playerRankings.map(p => p.player.role))).filter(Boolean);
+  const roleTopList = roles.map(role => {
+    const sorted = playerRankings.filter(p => p.player.role === role).slice().sort((a, b) => b.mvpCount - a.mvpCount || b.kda - a.kda || b.winRate - a.winRate);
     return { role, top: sorted[0] ?? null };
   });
-  const [activeRoleIndex, setActiveRoleIndex] = useState(0);
   useEffect(() => {
-    if (roleTopList.length === 0) return;
-    const id = setInterval(() => setActiveRoleIndex(i => (i + 1) % roleTopList.length), 5000);
-    return () => clearInterval(id);
-  }, [playerRankings, roleTopList.length]);
-  const featuredRole = roleTopList[activeRoleIndex] ?? null;
-
-  if (loading) return (
-    <main className="min-h-screen bg-[#08080d] flex flex-col items-center justify-center p-6 text-center">
-      <Loader2 className="w-10 h-10 animate-spin text-[#e8a000] mb-4" />
-      <p className="text-white/60 font-black uppercase tracking-[0.2em] text-xs">Loading Rankings...</p>
-    </main>
-  );
+    if (!roleTopList.length) return;
+    const interval = setInterval(() => setActiveRoleIndex(i => (i + 1) % roleTopList.length), 5000);
+    return () => clearInterval(interval);
+  }, [roleTopList.length]);
+  const featuredRole = roleTopList[activeRoleIndex % roleTopList.length] ?? null;
 
   return (
-    <main className="min-h-screen bg-[#08080d] text-white selection:bg-[#e8a000]/30 pt-24 lg:pt-28 pb-20">
-
-      {/* ── HEADER ─────────────────────────────────────────────── */}
-      <div className="relative pt-12 pb-8 px-4 overflow-hidden border-b border-white/[0.05]">
-        <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
-          <div className="absolute top-[-10%] right-[-10%] w-[300px] h-[300px] bg-[#e8a000] rounded-full blur-[120px]" />
-          <div className="absolute bottom-[-10%] left-[-10%] w-[250px] h-[250px] bg-blue-600 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex items-center gap-2 mb-3 bg-white/5 px-3 py-1 rounded-full border border-white/10">
-              <Trophy size={12} className="text-[#e8a000]" />
-              <span className="text-[#e8a000] text-[10px] font-black uppercase tracking-[0.2em]">
-                {activeSeason?.name || 'Ghana MLBB'}
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tight text-white mb-2 italic">
-              Leaderboards
-            </h1>
-            <p className="text-white/40 text-[10px] md:text-sm uppercase tracking-[0.1em] font-medium">
-              MLGH · Real-time Pro Player & Team Stats
-            </p>
-          </div>
-
-          {/* Quick Podium - Mobile Optimized */}
-          {seasonStandings.length > 0 && tab === 'season' && (
-            <div className="mt-10 grid grid-cols-3 gap-2 md:gap-4 max-w-2xl mx-auto items-end">
-              {/* 2nd Place */}
-              {seasonStandings[1] && (
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-12 h-12 md:w-16 md:h-16 rounded-full border-2 border-slate-400 p-1 relative">
-                    {seasonStandings[1].team.logo ? (
-                      <img src={optimizeImageUrl(seasonStandings[1].team.logo, { width: 120, quality: 80 })} alt="" className="w-full h-full rounded-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full rounded-full bg-white/5 flex items-center justify-center text-[10px] font-black text-[#888]">{seasonStandings[1].team.tag?.slice(0,2)}</div>
-                    )}
-                    <div className="absolute -bottom-1 -right-1 bg-slate-400 text-black font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center">2</div>
-                  </div>
-                  <p className="text-[10px] font-black truncate w-full text-center">{seasonStandings[1].team.tag}</p>
-                </div>
-              )}
-              {/* 1st Place */}
-              {seasonStandings[0] && (
-                <div className="flex flex-col items-center gap-2 -translate-y-4">
-                  <Crown size={20} className="text-[#e8a000] animate-bounce" />
-                  <div className="w-16 h-16 md:w-24 md:h-24 rounded-full border-4 border-[#e8a000] p-1.5 relative shadow-[0_0_30px_rgba(232,160,0,0.3)]">
-                    {seasonStandings[0].team.logo ? (
-                      <img src={optimizeImageUrl(seasonStandings[0].team.logo, { width: 160, quality: 80 })} alt="" className="w-full h-full rounded-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full rounded-full bg-[#e8a000]/10 flex items-center justify-center text-sm font-black text-[#e8a000]">{seasonStandings[0].team.tag?.slice(0,2)}</div>
-                    )}
-                    <div className="absolute -bottom-1 -right-1 bg-[#e8a000] text-black font-black text-xs w-6 h-6 rounded-full flex items-center justify-center">1</div>
-                  </div>
-                  <p className="text-xs font-black truncate w-full text-center">{seasonStandings[0].team.tag}</p>
-                </div>
-              )}
-              {/* 3rd Place */}
-              {seasonStandings[2] && (
-                <div className="flex flex-col items-center gap-2">
-                  <div className="w-12 h-12 md:w-16 md:h-16 rounded-full border-2 border-amber-700 p-1 relative">
-                    {seasonStandings[2].team.logo ? (
-                      <img src={optimizeImageUrl(seasonStandings[2].team.logo, { width: 120, quality: 80 })} alt="" className="w-full h-full rounded-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full rounded-full bg-white/5 flex items-center justify-center text-[10px] font-black text-amber-700">{seasonStandings[2].team.tag?.slice(0,2)}</div>
-                    )}
-                    <div className="absolute -bottom-1 -right-1 bg-amber-700 text-white font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center">3</div>
-                  </div>
-                  <p className="text-[10px] font-black truncate w-full text-center">{seasonStandings[2].team.tag}</p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── STICKY TABS ────────────────────────────────────────── */}
-      <div className="sticky top-0 z-50 bg-[#08080d]/80 backdrop-blur-xl border-b border-white/[0.05]">
-        <div className="max-w-7xl mx-auto px-2 flex items-center justify-between overflow-x-auto no-scrollbar">
-          {(['season', 'standings', 'players', 'meta'] as Tab[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`flex-1 min-w-fit px-5 py-4 text-[10px] font-black uppercase tracking-widest transition-all relative
-                ${tab === t ? 'text-[#e8a000]' : 'text-white/40'}`}
-            >
-              {t}
-              {tab === t && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#e8a000]" />}
-            </button>
-          ))}
-          <Link
-            href="/leaderboard/trivia"
-            className="flex-1 min-w-fit px-5 py-4 text-[10px] font-black uppercase tracking-widest text-[#e8a000]/70 hover:text-[#e8a000] transition-all relative flex items-center justify-center gap-1.5 border-l border-white/[0.04] shrink-0"
-          >
-            <Brain size={12} className="text-[#e8a000] animate-pulse" />
-            Trivia Rankings
-          </Link>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-6">
-
-        {/* TRIVIA RANKINGS PROMO BANNER */}
-        <div className="relative border border-amber-500/20 rounded-xl bg-[#0f0b07] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 overflow-hidden mb-6 shadow-lg">
-          <div className="absolute top-1/2 right-12 -translate-y-1/2 w-20 h-20 bg-[#e8a000]/5 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
-              <Brain className="w-5 h-5 text-[#e8a000]" />
-            </div>
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <div className={styles.container}>
+          <div className={styles.breadcrumb}><Link href="/">Home</Link><ChevronRight size={10} /><span>Leaderboards</span></div>
+          <div className={styles.heroContent}>
             <div>
-              <p className="text-xs font-black uppercase tracking-wide text-white flex items-center gap-1.5">
-                TRIVIA RANKINGS ARE LIVE
-                <span className="text-[8px] bg-red-500 text-white px-1.5 py-0.5 rounded font-mono font-black animate-pulse">NEW</span>
-              </p>
-              <p className="text-[10px] text-zinc-400">Answer daily trivia, earn XP, and secure Season Cash & Diamond Packs!</p>
+              <p className={styles.eyebrow}>Botsville · MLBB Ghana</p>
+              <h1>{isTeamView ? <>Team <em>rankings</em></> : tab === 'players' ? <>Player <em>rankings</em></> : <>Hero <em>meta</em></>}</h1>
+              <p className={styles.heroCopy}>{isTeamView ? 'Every match matters. Every point counts.' : tab === 'players' ? 'The playmakers. The difference makers. The best in the game.' : 'The picks and bans shaping the battlefield.'}</p>
             </div>
+            <div className={styles.heroBrand}><Image src="/mlbb_logo.png" alt="Botsville MLBB Ghana" width={78} height={78} unoptimized /><div><strong>BOTSVILLE</strong><small>MOBILE LEGENDS: BANG BANG</small></div></div>
           </div>
-          <Link 
-            href="/leaderboard/trivia" 
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#e8a000] text-black text-[10px] font-black uppercase px-4 py-2 hover:bg-[#ffa800] transition-colors duration-300 active:scale-[0.98] shrink-0"
-          >
-            View Trivia Rankings
-            <ArrowRight className="w-3 h-3" />
-          </Link>
         </div>
-
-        {/* ── SEASON STANDINGS ── */}
-        {tab === 'season' && (
-          <div className="space-y-6">
-            <div className="flex gap-2 p-1 bg-white/5 rounded-lg w-fit">
-              {(['cumulative', 'monthly', 'tournaments'] as const).map((st) => (
-                <button
-                  key={st}
-                  onClick={() => setSeasonTab(st)}
-                  className={`px-4 py-2 text-[10px] font-black uppercase rounded-md transition-all
-                    ${seasonTab === st ? 'bg-[#e8a000] text-black shadow-lg shadow-[#e8a000]/20' : 'text-white/40 hover:text-white'}`}
-                >
-                  {st === 'cumulative' ? 'Total' : st === 'monthly' ? 'Monthly' : 'Tourneys'}
-                </button>
-              ))}
-            </div>
-
-            {seasonTab === 'cumulative' && (
-              <div className="space-y-3">
-                {/* Header Hidden on Mobile, shown on Desktop */}
-                <div className="hidden md:grid grid-cols-[64px_1fr_60px_60px_60px_100px_80px_80px] gap-4 px-4 text-[10px] font-black text-white/30 uppercase tracking-widest mb-2">
-                  <span className="text-center">Rank</span>
-                  <span>Team</span>
-                  <span className="text-center">W</span>
-                  <span className="text-center">L</span>
-                  <span className="text-center">FF</span>
-                  <span className="text-center">Points</span>
-                  <span className="text-center">Tier</span>
-                  <span className="text-center">Delta</span>
-                </div>
-
-                {seasonStandings.map((s) => (
-                  <div key={s.id} className="group">
-                    <div
-                      onClick={() => setExpandedTeamId(expandedTeamId === s.id ? null : s.id)}
-                      className="bg-[#0f0f18] border border-white/[0.05] rounded-xl p-3 md:p-4 transition-all hover:border-white/20 active:scale-[0.98] cursor-pointer flex items-center justify-between md:grid md:grid-cols-[64px_1fr_60px_60px_60px_100px_80px_80px] md:gap-4 md:items-center"
-                    >
-                      {/* 1. Rank */}
-                      <div className="flex flex-col items-center justify-center md:border-r md:border-white/5 pr-2">
-                        <span className={`text-lg font-black italic leading-none ${s.rank <= 3 ? 'text-[#e8a000]' : 'text-white/40'}`}>
-                          {s.rank}
-                        </span>
-                        <div className="mt-1">
-                          <RankDelta curr={s.rank} prev={s.previousRank} />
-                        </div>
-                      </div>
-
-                      {/* 2. Team */}
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-white/5 p-1 border border-white/10 flex-shrink-0 overflow-hidden flex items-center justify-center">
-                          {s.team.logo ? (
-                            <img src={optimizeImageUrl(s.team.logo, { width: 100, quality: 80 })} alt={s.team.tag} className="w-full h-full object-cover rounded" />
-                          ) : (
-                            <span className="text-[10px] font-black text-[#555]">{s.team.tag?.slice(0,2)}</span>
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-black text-sm uppercase tracking-tight group-hover:text-[#e8a000] transition-colors truncate">{s.team.name}</p>
-                          <p className="text-[10px] text-white/40 font-bold tracking-widest md:hidden">[{s.team.tag}] · {s.wins}W {s.losses}L</p>
-                          <p className="hidden md:block text-[9px] text-white/20 font-black uppercase tracking-widest">[{s.team.tag}]</p>
-                        </div>
-                      </div>
-
-                      {/* 3. Wins */}
-                      <span className="hidden md:block font-black text-emerald-400 text-center text-sm">{s.wins}</span>
-                      
-                      {/* 4. Losses */}
-                      <span className="hidden md:block font-black text-red-500 text-center text-sm">{s.losses}</span>
-                      
-                      {/* 5. Forfeits */}
-                      <span className="hidden md:block font-bold text-white/40 text-center text-xs">{s.forfeits}</span>
-
-                      {/* 6. Points Area (Visible Mobile/Desktop) */}
-                      <div className="flex flex-col items-end md:items-center bg-white/[0.03] md:bg-transparent px-3 py-1 md:p-0 rounded-lg border border-white/5 md:border-0">
-                        <span className="text-xl md:text-2xl font-black text-[#e8a000] italic leading-none">{s.points}</span>
-                        <span className="text-[8px] text-white/20 uppercase font-black tracking-tighter mt-1">Points</span>
-                      </div>
-
-                      {/* 7. Tier */}
-                      <div className="hidden md:flex justify-center"><TierBadge tier={s.tier} /></div>
-                      
-                      {/* 8. Delta/Expand */}
-                      <div className="text-right flex items-center justify-center">
-                        <div className="hidden md:block"><RankDelta curr={s.rank} prev={s.previousRank} /></div>
-                        <div className="md:hidden">
-                          {expandedTeamId === s.id ? <ChevronUp size={16} className="text-white/20" /> : <ChevronDown size={16} className="text-white/20" />}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Expandable Mobile View */}
-                    {expandedTeamId === s.id && (
-                      <div className="mt-1 p-4 bg-white/[0.02] border border-white/[0.05] rounded-xl animate-in slide-in-from-top-2 duration-300">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-[8px] uppercase text-white/30 font-black mb-1">Season Tier</p>
-                            <TierBadge tier={s.tier} />
-                          </div>
-                          <div>
-                            <p className="text-[8px] uppercase text-white/30 font-black mb-1">Tournament Wins</p>
-                            <p className="text-xs font-bold text-white/80">{s.tournamentBreakdown?.length || 0} Participated</p>
-                          </div>
-                        </div>
-                        {s.tournamentBreakdown && s.tournamentBreakdown.length > 0 && (
-                          <div className="mt-4 pt-4 border-t border-white/5 space-y-2">
-                            {s.tournamentBreakdown.map(tb => (
-                              <div key={tb.tournamentId} className="flex justify-between items-center text-[10px]">
-                                <span className="text-white/40 font-black uppercase">{tb.tournamentName}</span>
-                                <span className="text-[#e8a000] font-black">{tb.points} PTS</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Monthly & Tournament View similarly revamped to avoid overflow */}
-            {seasonTab === 'monthly' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between bg-[#0f0f18] p-3 rounded-xl border border-white/10">
-                  <button
-                    onClick={() => currentMonthIdx > 0 && setSelectedMonthKey(monthKeys[currentMonthIdx - 1])}
-                    className="p-2 bg-white/5 rounded-lg active:bg-white/10 disabled:opacity-20"
-                    disabled={currentMonthIdx <= 0}
-                  ><ChevronLeft size={16} /></button>
-                  <div className="text-center">
-                    <p className="text-[8px] font-black text-[#e8a000] uppercase">Selected Month</p>
-                    <p className="font-black text-sm uppercase tracking-widest">{parsedMonth || 'No Data'}</p>
-                  </div>
-                  <button
-                    onClick={() => currentMonthIdx < monthKeys.length - 1 && setSelectedMonthKey(monthKeys[currentMonthIdx + 1])}
-                    className="p-2 bg-white/5 rounded-lg active:bg-white/10 disabled:opacity-20"
-                    disabled={currentMonthIdx >= monthKeys.length - 1}
-                  ><ChevronRight size={16} /></button>
-                </div>
-
-                {currentMonthRows.length === 0 ? (
-                  <div className="py-20 text-center opacity-30 text-xs font-black uppercase italic border border-dashed border-white/10 rounded-xl">No records for this month</div>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="hidden md:grid grid-cols-[64px_1fr_100px] gap-4 px-4 text-[10px] font-black text-white/30 uppercase tracking-widest mb-1">
-                      <span className="text-center">Rank</span>
-                      <span>Team Name</span>
-                      <span className="text-center">Monthly Points</span>
-                    </div>
-                    {currentMonthRows.map((row, i) => (
-                      <div key={row.id} className="flex items-center justify-between p-3 bg-white/[0.03] border border-white/5 rounded-xl md:grid md:grid-cols-[64px_1fr_100px] md:gap-4 md:items-center hover:bg-white/5 transition-colors">
-                        <span className="text-sm font-black italic text-white/40 md:text-center">#{i + 1}</span>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center overflow-hidden border border-white/10">
-                            {row.team.logo ? (
-                              <img src={row.team.logo} alt="" className="w-full h-full object-cover" />
-                            ) : (
-                              <span className="text-[9px] font-black text-[#555]">{row.team.tag?.slice(0,2)}</span>
-                            )}
-                          </div>
-                          <span className="text-xs font-black uppercase tracking-tight">{row.team.name}</span>
-                        </div>
-                        <div className="text-right md:text-center">
-                          <p className="text-sm font-black text-[#e8a000]">{row.points} <span className="text-[8px] text-white/20">PTS</span></p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {seasonTab === 'tournaments' && (
-              <div className="space-y-6">
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-wrap gap-2">
-                    {tournaments.map(t => (
-                      <button
-                        key={t.id}
-                        onClick={() => setSelectedTournamentId(t.id)}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase transition-all border
-                          ${selectedTournamentId === t.id ? 'bg-[#e8a000] text-black border-[#e8a000]' : 'bg-white/5 text-white/40 border-white/10 hover:border-white/20'}`}
-                      >
-                        {t.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  {loadingTournament ? (
-                    <div className="py-20 flex flex-col items-center justify-center opacity-30">
-                      <Loader2 size={24} className="animate-spin mb-2" />
-                      <p className="text-[10px] font-black uppercase">Loading Standings...</p>
-                    </div>
-                  ) : Object.keys(tournamentStandings).length === 0 ? (
-                    <div className="py-20 text-center opacity-30 text-xs font-black uppercase italic border border-dashed border-white/10 rounded-xl">No tournament data available</div>
-                  ) : (
-                    <div className="space-y-8">
-                      {Object.entries(tournamentStandings).map(([groupName, rows]) => (
-                        <div key={groupName} className="space-y-3">
-                          <div className="flex items-center gap-3 px-1">
-                            <div className="h-0.5 w-8 bg-[#e8a000]" />
-                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-white/60">{groupName}</h3>
-                          </div>
-
-                          <div className="space-y-2">
-                            <div className="hidden md:grid grid-cols-[64px_1fr_60px_60px_60px_100px] gap-4 px-4 text-[10px] font-black text-white/30 uppercase tracking-widest">
-                              <span className="text-center">#</span>
-                              <span>Team</span>
-                              <span className="text-center">W</span>
-                              <span className="text-center">L</span>
-                              <span className="text-center">D</span>
-                              <span className="text-center">PTS</span>
-                            </div>
-
-                            {rows.map((r, idx) => (
-                              <div key={r.id} className="bg-[#0f0f18] border border-white/5 rounded-xl p-3 flex items-center justify-between md:grid md:grid-cols-[64px_1fr_60px_60px_60px_100px] md:gap-4 md:items-center transition-all hover:border-white/20">
-                                <span className="w-8 md:w-full text-center text-sm font-black italic text-white/20">#{idx + 1}</span>
-                                
-                                <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-lg bg-white/5 p-1 border border-white/10 flex-shrink-0 flex items-center justify-center">
-                                    {r.team.logo ? (
-                                      <img src={r.team.logo} alt="" className="w-full h-full object-cover rounded-sm" />
-                                    ) : (
-                                      <span className="text-[9px] font-black text-[#555]">{r.team.tag?.slice(0,2)}</span>
-                                    )}
-                                  </div>
-                                  <span className="text-xs font-black uppercase tracking-tight">{r.team.name}</span>
-                                </div>
-
-                                <span className="hidden md:block text-center font-black text-emerald-400 text-xs">{r.wins}</span>
-                                <span className="hidden md:block text-center font-black text-red-500 text-xs">{r.losses}</span>
-                                <span className="hidden md:block text-center font-black text-amber-500 text-xs">{r.draws}</span>
-                                
-                                <div className="text-right md:text-center">
-                                  <span className="text-lg font-black text-[#e8a000] italic leading-none">{r.groupPoints}</span>
-                                  <p className="md:hidden text-[8px] font-black text-white/20 uppercase">Points</p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+      </header>
+      <nav className={styles.navigation} aria-label="Leaderboard categories">
+        <div className={`${styles.container} ${styles.navInner}`}>
+          <div className={styles.tabs}>{TABS.map(({ id, label, icon: Icon }) => <button key={id} className={styles.tab} aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={14} />{label}</button>)}</div>
+          <Link className={styles.triviaLink} href="/leaderboard/trivia" aria-label="Trivia rankings"><Brain size={15} /><span>Trivia rankings</span><ArrowUpRight size={13} /></Link>
+        </div>
+      </nav>
+      <div className={`${styles.container} ${styles.content}`}>
+        {isTeamView && <>
+          <div className={styles.toolbar}>
+            {tab === 'season' ? <div className={styles.viewTabs} aria-label="Standings period">
+              {(['cumulative', 'monthly', 'tournaments'] as const).map(view => <button key={view} aria-pressed={seasonTab === view} onClick={() => setSeasonTab(view)}>{view === 'cumulative' ? 'Season' : view === 'monthly' ? 'Monthly' : 'Tournaments'}</button>)}
+            </div> : <span className={styles.eyebrow}>Team overview</span>}
+            <span className={styles.seasonNote}><span />{activeSeason?.name || (loading ? 'Loading season' : 'Botsville standings')}</span>
           </div>
-        )}
-
+          {tab === 'season' && seasonTab === 'monthly' && <div className={styles.monthPicker}>
+            <button aria-label="Previous month" disabled={currentMonthIdx <= 0 || loading} onClick={() => setSelectedMonthKey(monthKeys[currentMonthIdx - 1])}><ChevronLeft size={16} /></button>
+            <span><Calendar size={15} />{parsedMonth}</span>
+            <button aria-label="Next month" disabled={currentMonthIdx < 0 || currentMonthIdx >= monthKeys.length - 1 || loading} onClick={() => setSelectedMonthKey(monthKeys[currentMonthIdx + 1])}><ChevronRight size={16} /></button>
+          </div>}
+          {isGroupView && tournaments.length > 0 && <div className={styles.filters}>
+            <label className={styles.tournamentSelect}><span>Tournament</span><select value={selectedTournamentId} disabled={loading} onChange={event => { setSelectedTournamentId(event.target.value); setSelectedGroup(''); }}>
+              {tournaments.map(event => <option key={event.id} value={event.id}>{event.name}</option>)}
+            </select></label>
+            {!busy && <div className={styles.groupTabs} aria-label="Tournament group">{groups.map(group => <button key={group} aria-pressed={group === activeGroup} onClick={() => setSelectedGroup(group)}>{group}</button>)}</div>}
+          </div>}
+          <section aria-label="Team standings" aria-busy={busy}>
+            <div className={styles.boardHeading}>
+              <div className={styles.boardTitle}><span className={styles.ribbon}>{boardLabel}</span><h2>Standings</h2></div>
+              <div className={styles.boardActions}>
+                {canExport && <div className={styles.boardSummary}><span><strong>{rows.length.toString().padStart(2, '0')}</strong>Teams</span></div>}
+                <button className={styles.exportButton} onClick={handleExport} disabled={!canExport || exporting} aria-busy={exporting}>
+                  {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}{exporting ? 'Exporting…' : 'Export PNG'}
+                </button>
+              </div>
+            </div>
+            {exportNotice?.key === exportKey && <p className={styles.exportNotice} role={exportNotice.error ? 'alert' : 'status'}>{exportNotice.message}</p>}
+            {busy ? <div className={styles.loadingRows} role="status"><span className="sr-only">Loading standings</span>{Array.from({ length: 8 }, (_, i) => <div key={i} />)}</div>
+              : dataError || (isGroupView && tournamentError) ? <EmptyState error title="Standings unavailable" description={dataError || 'Tournament standings could not be loaded.'} onRetry={() => isGroupView && tournamentError ? setTournamentReload(n => n + 1) : setReload(n => n + 1)} />
+              : rows.length === 0 ? <EmptyState title={!activeSeason && tab === 'season' ? 'No active season yet' : 'The next chapter starts here'} description={isGroupView ? 'Group standings will appear here when tournament results are recorded.' : seasonTab === 'monthly' && tab === 'season' ? 'There are no monthly standings to show yet.' : 'Team standings will appear here as results are recorded.'} />
+              : <>
+                <StandingsTable key={`${tab}-${seasonTab}-${selectedTournamentId}-${activeGroup}-${selectedMonthKey}`} rows={rows} caption={`${boardContext} — ${boardLabel}`} variant={variant} />
+                <div className={styles.boardFooter}><span><Users size={15} />{isGroupView ? 'Group stage' : variant === 'monthly' ? 'Monthly rankings' : 'Season rankings'}</span><i aria-hidden="true" /><span><Calendar size={15} />{boardContext}</span></div>
+                <div className={styles.legend}><div><span><b>W</b> Wins</span><span><b>L</b> Losses</span><span><b>{variant === 'group' ? 'D' : variant === 'overview' ? 'Tier' : 'FF'}</b> {variant === 'group' ? 'Draws' : variant === 'overview' ? 'Season tier' : 'Forfeits'}</span><span><b>PTS</b> Points</span></div><span>{variant === 'season' ? 'Arrows show movement from the previous ranking.' : variant === 'overview' ? 'Points reflect the current season. Expand a team for career prizes.' : 'Standings are ordered by the competition’s ranking rules.'}</span></div>
+              </>}
+          </section>
+        </>}
+        {!isTeamView && <div className={styles.darkPanel}>
+          {loading ? <div className={styles.emptyState} role="status"><Loader2 className="animate-spin" /><p>Loading rankings…</p></div>
+            : errors[tab] ? <EmptyState error title="Rankings unavailable" description={errors[tab]!} onRetry={() => setReload(n => n + 1)} />
+            : (tab === 'players' && !playerRankings.length) || (tab === 'meta' && !heroMeta.length) ? <EmptyState title="No rankings yet" description="Statistics will appear here as match results are recorded." /> : <>
         {/* ── PLAYERS ── */}
         {tab === 'players' && (
           <div className="space-y-6">
@@ -740,58 +451,9 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        {/* ── ALL-TIME TEAMS ── */}
-        {tab === 'standings' && (
-          <div className="space-y-3">
-            {/* Header */}
-            <div className="hidden md:grid grid-cols-[64px_1fr_120px_100px] gap-4 px-4 text-[10px] font-black text-white/30 uppercase tracking-widest mb-2">
-              <span className="text-center">Rank</span>
-              <span>Team</span>
-              <span className="text-center">Prize Earned</span>
-              <span className="text-center">Total Points</span>
-            </div>
-
-            {uniqueStandings.map((s) => (
-              <div key={s.id} className="bg-[#0f0f18] border border-white/[0.05] rounded-xl p-3 md:p-4 transition-all hover:border-white/20 cursor-pointer flex items-center justify-between md:grid md:grid-cols-[64px_1fr_120px_100px] md:gap-4 md:items-center">
-                
-                {/* 1. Rank */}
-                <div className="w-12 md:w-full flex justify-center md:border-r md:border-white/5">
-                  <span className="text-xl font-black italic text-white/10 uppercase italic">#{s.rank}</span>
-                </div>
-
-                {/* 2. Team */}
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-white/5 p-1 border border-white/10 flex-shrink-0 overflow-hidden">
-                    {s.team.logo ? (
-                      <img src={s.team.logo} alt="" className="w-full h-full object-cover rounded" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[10px] font-black text-[#555]">{s.team.tag?.slice(0, 2)}</div>
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-black text-sm uppercase leading-tight text-white">{s.team.name}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <TierBadge tier={s.tier} />
-                      <p className="md:hidden text-[10px] font-bold text-white/30 italic">₵{(s.team.totalPrizeMoney / 100).toLocaleString()}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Prize */}
-                <div className="hidden md:flex justify-center text-center">
-                   <p className="text-xs font-bold text-emerald-400 font-mono italic">₵{(s.team.totalPrizeMoney / 100).toLocaleString()}</p>
-                </div>
-
-                {/* 4. Points */}
-                <div className="text-right md:text-center">
-                  <p className="text-xl font-black text-[#e8a000] italic leading-none">{s.points.toLocaleString()}</p>
-                  <p className="text-[8px] font-black uppercase text-white/20 mt-1">All-time</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
+          </>}
+        </div>}
+        <div className={styles.lowerLinks}><span>The competition continues. Follow every match.</span><Link href="/tournaments">Explore tournaments <ArrowUpRight size={14} /></Link></div>
       </div>
     </main>
   );

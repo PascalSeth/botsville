@@ -91,7 +91,7 @@ interface TeamInvite {
   team?: { id?: string; name?: string } | null;
 }
 
-export function MyTeamContent() {
+function MyTeamContent() {
   const { data: session, status } = useSession();
   const searchParams = useSearchParams();
   const [team, setTeam] = useState<Team | null>(null);

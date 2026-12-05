@@ -7,11 +7,11 @@ import { TeamStatus } from "@/app/generated/prisma/enums";
 
 export async function DELETE(
   _request: NextRequest,
-  context: { params: Promise<{ id: string }> | { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const admin = await requireSuperAdmin();
-    const resolvedParams = await (context.params as any);
+    const resolvedParams = await context.params;
     const id = resolvedParams?.id;
 
     if (!id) {

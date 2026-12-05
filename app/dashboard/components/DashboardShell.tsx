@@ -26,9 +26,11 @@ import {
   LogOut,
   ExternalLink,
   Bell,
+  CalendarDays,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useRole } from "../lib/useRole";
+import { FIXTURE_ROLES } from '@/lib/fixtures';
 
 const SIDEBAR_NAV: { label: string; href: string; icon: React.ReactNode; group: string; roles?: string[] }[] = [
   { group: "Workspace", label: "Overview", href: "/dashboard", icon: <LayoutDashboard size={18} /> },
@@ -38,6 +40,7 @@ const SIDEBAR_NAV: { label: string; href: string; icon: React.ReactNode; group: 
   { group: "Competition", label: "Tournaments & Seasons", href: "/dashboard/tournaments", icon: <Trophy size={18} /> },
   { group: "Competition", label: "Solo Draft", href: "/dashboard/solo-draft", icon: <UsersRound size={18} />, roles: ["SUPER_ADMIN", "TOURNAMENT_ADMIN"] },
   { group: "Competition", label: "Matches", href: "/dashboard/matches", icon: <Swords size={18} /> },
+  { group: "Competition", label: "Fixtures", href: "/dashboard/fixtures", icon: <CalendarDays size={18} />, roles: FIXTURE_ROLES },
   { group: "Competition", label: "Weekly Scrims", href: "/dashboard/scrims", icon: <Swords size={18} />, roles: ["SUPER_ADMIN", "TOURNAMENT_ADMIN"] },
   { group: "Publishing", label: "News", href: "/dashboard/news", icon: <Newspaper size={18} /> },
   { group: "Publishing", label: "Trivia", href: "/dashboard/trivia", icon: <Brain size={18} />, roles: ["SUPER_ADMIN", "CONTENT_ADMIN"] },

@@ -7,17 +7,24 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate && npm run prepare:ocr && npm run prepare:portraits",
     "test:news": "tsx --test scripts/test-news-content.ts",
     "test:tournaments": "tsx --test scripts/test-tournament-schedule.ts",
     "test:match-schedule": "tsx --test scripts/test-match-schedule.ts",
-    "test:standings": "tsx --test scripts/test-tournament-standings.ts"
+    "test:standings": "tsx --test scripts/test-tournament-standings.ts",
+    "prepare:ocr": "node scripts/prepare-ocr-assets.mjs",
+    "predev": "npm run prepare:ocr && npm run prepare:portraits",
+    "prebuild": "npm run prepare:ocr && npm run prepare:portraits",
+    "test:match-stats": "tsx --test scripts/test-match-performance.ts",
+    "prepare:portraits": "node scripts/prepare-portrait-assets.mjs",
+    "test:fixtures": "tsx --test scripts/test-fixtures.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",
     "@prisma/adapter-pg": "^7.4.1",
     "@prisma/client": "^7.4.1",
     "@supabase/supabase-js": "^2.97.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@types/jszip": "^3.4.0",
     "@upstash/redis": "^1.32.0",
     "bcryptjs": "^3.0.3",
@@ -29,12 +36,14 @@
     "next": "16.1.6",
     "next-auth": "^5.0.0-beta.30",
     "nodemailer": "^7.0.13",
+    "onnxruntime-web": "^1.31.1",
     "pg": "^8.18.0",
     "radix-ui": "^1.4.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "sonner": "^2.0.7",
-    "tailwind-merge": "^3.5.0"
+    "tailwind-merge": "^3.5.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.15.12",
