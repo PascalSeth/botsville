@@ -2,6 +2,7 @@ import { parseTeamRole, TeamActionError } from '@/lib/team-lineup';
 import { NextRequest } from "next/server";
 import { requireActiveUser, apiError, apiSuccess, formatHumanError } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
+import { getTeamManagerUserIds, teamLeadershipWhere } from "@/lib/team-permissions";
 
 // POST - Player applies to join a team
 export async function POST(
@@ -52,7 +53,7 @@ export async function POST(
       }),
       prisma.team.findFirst({
         where: {
-          captainId: user.id,
+          ...teamLeadershipWhere(user.id),
           deletedAt: null,
         },
         select: { id: true, name: true },
@@ -80,11 +81,11 @@ export async function POST(
     }
 
     if (!team.isRecruiting) return apiError("This team has paused applications.");
-    if (!team.captainId || team.captainId === user.id) return apiError("You cannot apply to this team.");
+    if (!team.captainId || team.captainId === user.id || team.viceCaptainId === user.id) return apiError("You cannot apply to this team.");
 
-    // Block anyone who is already on a team (as captain or active player)
+    // Block anyone who is already on a team (as captain, staff, or active player)
     if (captainTeam) {
-      return apiError(`You are already captain of squad "${captainTeam.name}". Leave or disband your current squad before applying to a new team.`);
+      return apiError(`You are already part of squad "${captainTeam.name}". Leave your current squad before applying to a new team.`);
     }
     if (activePlayer) {
       return apiError(`You are currently on squad "${activePlayer.team?.name || 'another team'}". You must leave your current squad before applying to a new team.`);
@@ -139,17 +140,22 @@ export async function POST(
     });
 
 
-    // Notify captain
-    if (team.captainId) {
-      await prisma.notification.create({
-        data: {
-          userId: team.captainId,
-          type: "TEAM_INVITE_RECEIVED",
-          title: `New Roster Application: ${user.ign}`,
-          message: `${user.ign} applied to join ${invite.team.name}${role ? ` as ${role}` : ''}`,
-          linkUrl: `/my-team?tab=recruitment`,
-        },
-      });
+    // Notify captain, vice captain, and head coach
+    const managerIds = getTeamManagerUserIds(team);
+    if (managerIds.length > 0) {
+      await Promise.all(
+        managerIds.map(managerId =>
+          prisma.notification.create({
+            data: {
+              userId: managerId,
+              type: "TEAM_INVITE_RECEIVED",
+              title: `New Roster Application: ${user.ign}`,
+              message: `${user.ign} applied to join ${invite.team.name}${role ? ` as ${role}` : ''}`,
+              linkUrl: `/my-team?tab=recruitment`,
+            },
+          })
+        )
+      );
     }
 
     return apiSuccess({ message: "Application submitted to team captain!", invite }, 201);

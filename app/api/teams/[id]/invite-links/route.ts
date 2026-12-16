@@ -6,6 +6,7 @@ import {
 } from "@/lib/api-utils";
 
 import { prisma } from "@/lib/prisma";
+import { canManageTeamOperations } from "@/lib/team-permissions";
 
 // GET - Get active invite link
 export async function GET(
@@ -16,14 +17,14 @@ export async function GET(
     const user = await requireActiveUser();
     const { id } = await params;
 
-    // Verify team and captain
+    // Verify team and management permission
     const team = await prisma.team.findUnique({
       where: { id },
-      select: { id: true, captainId: true },
+      select: { id: true, captainId: true, viceCaptainId: true, coachId: true, assistantCoachId: true },
     });
 
-    if (!team || team.captainId !== user.id) {
-      return apiError("Only team captain can view invite links", 403);
+    if (!team || !canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can view invite links", 403);
     }
 
     const link = await prisma.teamInviteLink.findFirst({
@@ -76,8 +77,8 @@ export async function POST(
       return apiError("Team not found", 404);
     }
 
-    if (team.captainId !== user.id) {
-      return apiError("Only team captain can generate invite links", 403);
+    if (!canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can generate invite links", 403);
     }
 
     // Deactivate existing active link
@@ -143,14 +144,14 @@ export async function PUT(
       return apiError("Link ID is required");
     }
 
-    // Verify team and captain
+    // Verify team and management permission
     const team = await prisma.team.findUnique({
       where: { id },
-      select: { id: true, captainId: true },
+      select: { id: true, captainId: true, viceCaptainId: true, coachId: true, assistantCoachId: true },
     });
 
-    if (!team || team.captainId !== user.id) {
-      return apiError("Only team captain can deactivate invite links", 403);
+    if (!team || !canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can deactivate invite links", 403);
     }
 
     const link = await prisma.teamInviteLink.findUnique({

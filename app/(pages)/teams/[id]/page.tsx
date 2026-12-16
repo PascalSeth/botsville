@@ -65,10 +65,16 @@ interface Team {
   banner: string | null;
   isRecruiting?: boolean;
   captainId: string;
+  viceCaptainId?: string | null;
+  coachId?: string | null;
+  assistantCoachId?: string | null;
   trophies: string[];
   totalPrizeMoney: number;
   registeredAt: string;
   captain?: { id: string; ign: string; photo: string | null } | null;
+  viceCaptain?: { id: string; ign: string; photo: string | null } | null;
+  coach?: { id: string; ign: string; photo: string | null } | null;
+  assistantCoach?: { id: string; ign: string; photo: string | null } | null;
   players: Player[];
   standings: Standing[];
   nameHistory: NameHistory[];
@@ -123,12 +129,13 @@ function StatBox({ label, value, color, icon }: { label: string; value: string |
   );
 }
 
-function PlayerCard({ player, captainId, delay = 0 }: {
-  player: Player; captainId: string; delay?: number;
+function PlayerCard({ player, captainId, viceCaptainId, delay = 0 }: {
+  player: Player; captainId: string; viceCaptainId?: string | null; delay?: number;
 }) {
   const r = rcfg(player.role);
   const photo = player.photo || player.user?.photo;
   const isCapt = player.user?.id === captainId || player.id === captainId;
+  const isViceCapt = Boolean(viceCaptainId && (player.user?.id === viceCaptainId || player.id === viceCaptainId));
   const hasStats = player.matchesPlayed > 0;
 
   return (
@@ -158,6 +165,11 @@ function PlayerCard({ player, captainId, delay = 0 }: {
               {isCapt && (
                 <span className="flex items-center gap-0.5 text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
                   CAPTAIN
+                </span>
+              )}
+              {isViceCapt && !isCapt && (
+                <span className="flex items-center gap-0.5 text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20 font-mono">
+                  VICE CAPT
                 </span>
               )}
               {player.isSubstitute && (
@@ -409,6 +421,9 @@ export default function TeamProfilePage({ params }: { params: Promise<{ id: stri
   const isMember = Boolean(
     session?.user?.id &&
     (team.captainId === session.user.id ||
+      team.viceCaptainId === session.user.id ||
+      team.coachId === session.user.id ||
+      team.assistantCoachId === session.user.id ||
       myTeam?.id === team.id ||
       team.players.some(p => p.user?.id === session.user.id))
   );
@@ -511,12 +526,32 @@ export default function TeamProfilePage({ params }: { params: Promise<{ id: stri
                   {team.name}
                 </h1>
 
-                {team.captain && (
-                  <p className="text-xs text-zinc-400 flex items-center gap-1.5">
-                    <span>Captain:</span>
-                    <strong className="text-white font-semibold">{team.captain.ign}</strong>
-                  </p>
-                )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+                  {team.captain && (
+                    <span className="flex items-center gap-1.5">
+                      <span>Captain:</span>
+                      <strong className="text-white font-semibold">{team.captain.ign}</strong>
+                    </span>
+                  )}
+                  {team.viceCaptain && (
+                    <span className="flex items-center gap-1.5">
+                      <span>Vice Captain:</span>
+                      <strong className="text-sky-300 font-semibold">{team.viceCaptain.ign}</strong>
+                    </span>
+                  )}
+                  {team.coach && (
+                    <span className="flex items-center gap-1.5">
+                      <span>Coach:</span>
+                      <strong className="text-emerald-300 font-semibold">{team.coach.ign}</strong>
+                    </span>
+                  )}
+                  {team.assistantCoach && (
+                    <span className="flex items-center gap-1.5">
+                      <span>Asst. Coach:</span>
+                      <strong className="text-violet-300 font-semibold">{team.assistantCoach.ign}</strong>
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -678,7 +713,7 @@ export default function TeamProfilePage({ params }: { params: Promise<{ id: stri
 
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
                 {starters.map((p, i) => (
-                  <PlayerCard key={p.id} player={p} captainId={team.captainId} delay={i * 0.05} />
+                  <PlayerCard key={p.id} player={p} captainId={team.captainId} viceCaptainId={team.viceCaptainId} delay={i * 0.05} />
                 ))}
                 {emptySlots > 0 && Array.from({ length: emptySlots }).map((_, i) => (
                   <div key={`slot-${i}`}
@@ -703,8 +738,58 @@ export default function TeamProfilePage({ params }: { params: Promise<{ id: stri
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5">
                   {subs.map((p, i) => (
-                    <PlayerCard key={p.id} player={p} captainId={team.captainId} delay={0.2 + i * 0.05} />
+                    <PlayerCard key={p.id} player={p} captainId={team.captainId} viceCaptainId={team.viceCaptainId} delay={0.2 + i * 0.05} />
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* Coaching Staff */}
+            {(team.coach || team.assistantCoach) && (
+              <div className="space-y-3">
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                  <Shield size={13} className="text-emerald-400" />
+                  Coaching Staff
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {team.coach && (
+                    <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#0c0c16] border border-emerald-500/20">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-900 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                        {team.coach.photo ? (
+                          <Image src={team.coach.photo} alt={team.coach.ign} fill className="object-cover" />
+                        ) : (
+                          <span className="text-sm font-black text-emerald-400">{team.coach.ign.slice(0, 2).toUpperCase()}</span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-block text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-mono">
+                          HEAD COACH
+                        </span>
+                        <p className="font-black text-sm text-white uppercase tracking-tight truncate mt-1">
+                          {team.coach.ign}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  {team.assistantCoach && (
+                    <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#0c0c16] border border-violet-500/20">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-900 border border-violet-500/30 flex items-center justify-center shrink-0">
+                        {team.assistantCoach.photo ? (
+                          <Image src={team.assistantCoach.photo} alt={team.assistantCoach.ign} fill className="object-cover" />
+                        ) : (
+                          <span className="text-sm font-black text-violet-400">{team.assistantCoach.ign.slice(0, 2).toUpperCase()}</span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-block text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400 border border-violet-500/25 font-mono">
+                          ASST. COACH
+                        </span>
+                        <p className="font-black text-sm text-white uppercase tracking-tight truncate mt-1">
+                          {team.assistantCoach.ign}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

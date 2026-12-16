@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const q = searchParams.get("q")?.trim() || "";
     const teamId = searchParams.get("teamId")?.trim();
+    const mode = searchParams.get("mode")?.trim(); // 'staff' shows all active users even when query is empty
     const limit = Math.min(parseInt(searchParams.get("limit") || "20", 10), 50);
 
     // Build user search filter
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
         contains: q,
         mode: "insensitive",
       };
-    } else {
+    } else if (mode !== "staff") {
       // Default: show users open to offers or recent active users
       where.openToOffers = true;
     }
@@ -49,6 +50,21 @@ export async function GET(request: NextRequest) {
             },
           },
         },
+        captainOf: {
+          where: { deletedAt: null },
+          select: { id: true, name: true, tag: true },
+          take: 1,
+        },
+        coachOf: {
+          where: { deletedAt: null },
+          select: { id: true, name: true, tag: true },
+          take: 1,
+        },
+        assistantCoachOf: {
+          where: { deletedAt: null },
+          select: { id: true, name: true, tag: true },
+          take: 1,
+        },
       },
       orderBy: [
         { openToOffers: "desc" },
@@ -72,7 +88,13 @@ export async function GET(request: NextRequest) {
     }
 
     const formattedUsers = users.map((u) => {
-      const activePlayer = u.player && !u.player.deletedAt && u.player.team && !u.player.team.deletedAt;
+      const activePlayerTeam =
+        u.player && !u.player.deletedAt && u.player.team && !u.player.team.deletedAt
+          ? u.player.team
+          : null;
+      const staffTeam = u.captainOf[0] || u.coachOf[0] || u.assistantCoachOf[0] || null;
+      const activeTeam = activePlayerTeam || staffTeam;
+      const onOtherTeam = Boolean(activeTeam && (!teamId || activeTeam.id !== teamId));
       return {
         id: u.id,
         ign: u.ign,
@@ -80,9 +102,11 @@ export async function GET(request: NextRequest) {
         mainRole: u.mainRole,
         region: u.region,
         openToOffers: u.openToOffers,
-        inTeam: Boolean(activePlayer),
-        teamName: activePlayer ? u.player?.team?.name : null,
-        teamTag: activePlayer ? u.player?.team?.tag : null,
+        inTeam: Boolean(activeTeam),
+        onOtherTeam,
+        teamId: activeTeam?.id ?? null,
+        teamName: activeTeam?.name ?? null,
+        teamTag: activeTeam?.tag ?? null,
         hasPendingInvite: pendingInviteIGNs.has(u.ign.toLowerCase()),
       };
     });

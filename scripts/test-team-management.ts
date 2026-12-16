@@ -2,6 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planLineupChange, chooseJoinPosition, TEAM_ROLES, parseTeamRole } from '../lib/team-lineup';
 import { isTeamApplication, invitedRole } from '../lib/team-invites';
+import {
+  canManageTeamLeadership,
+  canManageTeamOperations,
+  getTeamManagerUserIds,
+  getTeamRoleLabel,
+  getUserTeamRoles,
+} from '../lib/team-permissions';
 const starters = TEAM_ROLES.map((role, index) => ({ id: 'p' + index, ign: 'Player ' + index, role, isSubstitute: false }));
 const sub = { id: 'sub', ign: 'Sub', role: 'MID', isSubstitute: true };
 const apply = (roster: typeof sub[], command: Parameters<typeof planLineupChange>[2], id = sub.id) => {
@@ -83,4 +90,37 @@ test('offered and applied roles can be recovered from existing request messages'
   assert.equal(invitedRole('Invited Role: JUNGLE ? Join us'), 'JUNGLE');
   assert.equal(invitedRole('Preferred Role: MID ? Signature Hero: Kagura'), 'MID');
   assert.equal(invitedRole('hello'), undefined);
+});
+test('leadership and coaching staff permissions enforce captain, vice captain, coach, and assistant coach boundaries', () => {
+  const team = {
+    captainId: 'u-cap',
+    viceCaptainId: 'u-vc',
+    coachId: 'u-coach',
+    assistantCoachId: 'u-asst',
+  };
+  assert.equal(canManageTeamOperations(team, 'u-cap'), true);
+  assert.equal(canManageTeamOperations(team, 'u-vc'), true);
+  assert.equal(canManageTeamOperations(team, 'u-coach'), true);
+  assert.equal(canManageTeamOperations(team, 'u-asst'), false);
+  assert.equal(canManageTeamOperations(team, 'u-player'), false);
+  assert.equal(canManageTeamOperations(team, 'u-asst', 'SUPER_ADMIN'), true);
+
+  assert.equal(canManageTeamLeadership(team, 'u-cap'), true);
+  assert.equal(canManageTeamLeadership(team, 'u-vc'), false);
+  assert.equal(canManageTeamLeadership(team, 'u-coach'), false);
+  assert.equal(canManageTeamLeadership(team, 'u-asst'), false);
+  assert.equal(canManageTeamLeadership(team, 'u-player', 'TOURNAMENT_ADMIN'), true);
+
+  assert.deepEqual(getTeamManagerUserIds(team), ['u-cap', 'u-vc', 'u-coach']);
+  assert.equal(getTeamRoleLabel(team, 'u-cap'), 'Team captain');
+  assert.equal(getTeamRoleLabel(team, 'u-vc'), 'Vice captain');
+  assert.equal(getTeamRoleLabel(team, 'u-coach'), 'Head coach');
+  assert.equal(getTeamRoleLabel(team, 'u-asst'), 'Assistant coach');
+  assert.equal(getTeamRoleLabel(team, 'u-player'), 'Squad member');
+
+  // Legacy existing team with null leadership/staff fields works cleanly
+  const legacyTeam = { captainId: 'u-cap', viceCaptainId: null, coachId: null, assistantCoachId: null };
+  assert.deepEqual(getTeamManagerUserIds(legacyTeam), ['u-cap']);
+  assert.deepEqual(getUserTeamRoles(legacyTeam, 'u-cap'), ['CAPTAIN']);
+  assert.deepEqual(getUserTeamRoles(legacyTeam, 'u-player'), []);
 });

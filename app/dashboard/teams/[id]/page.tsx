@@ -17,6 +17,8 @@ type Player = {
   user?: { id: string; ign: string; photo: string | null } | null;
 };
 
+type StaffRef = { id: string; ign: string; photo: string | null };
+
 type Team = {
   id: string;
   name: string;
@@ -25,7 +27,14 @@ type Team = {
   status: string;
   color?: string | null;
   logo?: string | null;
-  captain?: { id: string; ign: string; photo: string | null } | null;
+  captainId?: string | null;
+  viceCaptainId?: string | null;
+  coachId?: string | null;
+  assistantCoachId?: string | null;
+  captain?: StaffRef | null;
+  viceCaptain?: StaffRef | null;
+  coach?: StaffRef | null;
+  assistantCoach?: StaffRef | null;
   players: Player[];
   _count?: { players: number; registrations: number; matchesAsA: number; matchesAsB: number };
 };
@@ -68,6 +77,13 @@ export default function TeamDetailPage() {
   const [transferring, setTransferring] = useState(false);
   const [transferMsg, setTransferMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
+  // Leadership & Coaching Staff Admin Controls
+  const [selectedViceCaptain, setSelectedViceCaptain] = useState<string>("");
+  const [selectedCoach, setSelectedCoach] = useState<string>("");
+  const [selectedAsstCoach, setSelectedAsstCoach] = useState<string>("");
+  const [savingStaff, setSavingStaff] = useState(false);
+  const [staffMsg, setStaffMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   // Direct Add Player State
   const [showAddModal, setShowAddModal] = useState(false);
   const [addIgn, setAddIgn] = useState("");
@@ -107,9 +123,14 @@ export default function TeamDetailPage() {
     setLoading(false);
     if (err) { setError(err); return; }
     setTeam(data ?? null);
+    if (data) {
+      setSelectedViceCaptain(data.viceCaptainId ?? data.viceCaptain?.id ?? "");
+      setSelectedCoach(data.coachId ?? data.coach?.id ?? "");
+      setSelectedAsstCoach(data.assistantCoachId ?? data.assistantCoach?.id ?? "");
+    }
   }, [id]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); void loadRegisteredUsers(); }, [load, loadRegisteredUsers]);
 
   useEffect(() => {
     if (showAddModal) {
@@ -132,6 +153,27 @@ export default function TeamDetailPage() {
       setTransferMsg({ type: "error", text: err });
     } else {
       setTransferMsg({ type: "success", text: "Captaincy transferred successfully!" });
+      load();
+    }
+  }
+
+  async function handleSaveLeadershipStaff() {
+    if (!team) return;
+    setSavingStaff(true);
+    setStaffMsg(null);
+    const { error: err } = await dashboardFetch(`/api/teams/${team.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        viceCaptainId: selectedViceCaptain || null,
+        coachId: selectedCoach || null,
+        assistantCoachId: selectedAsstCoach || null,
+      }),
+    });
+    setSavingStaff(false);
+    if (err) {
+      setStaffMsg({ type: "error", text: err });
+    } else {
+      setStaffMsg({ type: "success", text: "Vice Captain & Coaching Staff updated successfully!" });
       load();
     }
   }
@@ -286,8 +328,12 @@ export default function TeamDetailPage() {
               {team.status}
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#666]">
-            {team.region} · Captain: <span className="text-[#e8a000] font-bold">{team.captain?.ign ?? "—"}</span>
+          <p className="mt-1 text-sm text-[#666] flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>{team.region}</span>
+            <span>· Captain: <span className="text-[#e8a000] font-bold">{team.captain?.ign ?? "—"}</span></span>
+            <span>· Vice Captain: <span className="text-sky-400 font-bold">{team.viceCaptain?.ign ?? "—"}</span></span>
+            <span>· Coach: <span className="text-emerald-400 font-bold">{team.coach?.ign ?? "—"}</span></span>
+            <span>· Asst. Coach: <span className="text-violet-400 font-bold">{team.assistantCoach?.ign ?? "—"}</span></span>
           </p>
         </div>
       </div>
@@ -336,6 +382,93 @@ export default function TeamDetailPage() {
             {transferMsg.text}
           </p>
         )}
+      </div>
+
+      {/* Admin Leadership & Coaching Staff Panel */}
+      <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.04] p-4 space-y-3">
+        <div>
+          <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">
+            Leadership &amp; Coaching Staff Assignment
+          </h3>
+          <p className="text-[11px] text-[#888]">
+            Assign or update Vice Captain (active roster member), Head Coach, and Assistant Coach for this team.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <div>
+            <label className="text-[10px] font-bold uppercase text-[#888] block mb-1">Vice Captain (From Roster)</label>
+            <select
+              value={selectedViceCaptain}
+              onChange={(e) => setSelectedViceCaptain(e.target.value)}
+              className="w-full bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-sky-400"
+            >
+              <option value="">— Unassigned —</option>
+              {team.players
+                .filter((p) => p.user?.id && p.user.id !== team.captain?.id)
+                .map((p) => (
+                  <option key={p.id} value={p.user!.id}>
+                    {p.ign} ({p.role})
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-[10px] font-bold uppercase text-[#888] block mb-1">Head Coach (Botsville User)</label>
+            <select
+              value={selectedCoach}
+              onChange={(e) => setSelectedCoach(e.target.value)}
+              className="w-full bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-emerald-400"
+            >
+              <option value="">— Unassigned —</option>
+              {team.coach && !registeredUsers.some((u) => u.id === team.coach?.id) && (
+                <option value={team.coach.id}>{team.coach.ign} (Current Coach)</option>
+              )}
+              {registeredUsers.map((u) => (
+                <option key={u.id} value={u.id} disabled={u.id === selectedAsstCoach}>
+                  {u.ign} ({u.email}){u.player?.team?.name ? ` — ${u.player.team.name}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-[10px] font-bold uppercase text-[#888] block mb-1">Assistant Coach (Botsville User)</label>
+            <select
+              value={selectedAsstCoach}
+              onChange={(e) => setSelectedAsstCoach(e.target.value)}
+              className="w-full bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-violet-400"
+            >
+              <option value="">— Unassigned —</option>
+              {team.assistantCoach && !registeredUsers.some((u) => u.id === team.assistantCoach?.id) && (
+                <option value={team.assistantCoach.id}>{team.assistantCoach.ign} (Current Asst. Coach)</option>
+              )}
+              {registeredUsers.map((u) => (
+                <option key={u.id} value={u.id} disabled={u.id === selectedCoach}>
+                  {u.ign} ({u.email}){u.player?.team?.name ? ` — ${u.player.team.name}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-1">
+          <div>
+            {staffMsg && (
+              <p className={`text-xs font-bold ${staffMsg.type === "success" ? "text-emerald-400" : "text-red-400"}`}>
+                {staffMsg.text}
+              </p>
+            )}
+          </div>
+          <button
+            onClick={handleSaveLeadershipStaff}
+            disabled={savingStaff}
+            className="px-4 py-2 bg-emerald-500 text-black text-xs font-black uppercase tracking-wider rounded-lg hover:bg-emerald-400 transition-colors disabled:opacity-40"
+          >
+            {savingStaff ? "Saving..." : "Save Leadership & Staff"}
+          </button>
+        </div>
       </div>
 
       {/* Admin Direct Add Free Player Panel */}

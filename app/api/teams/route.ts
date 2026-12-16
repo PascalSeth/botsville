@@ -13,6 +13,7 @@ import { cacheResult, invalidatePattern } from "@/lib/redis";
 
 import { prisma } from "@/lib/prisma";
 import { ensureTeamRosterBalance } from "@/lib/team-roster";
+import { TEAM_LEADERSHIP_INCLUDE, teamLeadershipWhere } from "@/lib/team-permissions";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -58,13 +59,7 @@ export async function GET(request: NextRequest) {
       prisma.team.findMany({
         where,
         include: {
-          captain: {
-            select: {
-              id: true,
-              ign: true,
-              photo: true,
-            },
-          },
+          ...TEAM_LEADERSHIP_INCLUDE,
           players: {
             where: { deletedAt: null },
             select: {
@@ -157,7 +152,20 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireActiveUser();
     const body = await request.json();
-    const { name, tag, region, color, logo, banner, isRecruiting, captainPhoto, captainRole } = body;
+    const {
+      name,
+      tag,
+      region,
+      color,
+      logo,
+      banner,
+      isRecruiting,
+      captainPhoto,
+      captainRole,
+      viceCaptainId,
+      coachId,
+      assistantCoachId,
+    } = body;
     const trimmedName = typeof name === "string" ? name.trim() : "";
     const trimmedTag = typeof tag === "string" ? tag.trim().toUpperCase() : "";
 
@@ -186,16 +194,16 @@ export async function POST(request: NextRequest) {
       return apiError("isRecruiting must be a boolean");
     }
 
-    // Check if user already has a team
+    // Check if user already belongs to a team via captaincy or staff role
     const existingTeam = await prisma.team.findFirst({
       where: {
-        captainId: user.id,
+        ...teamLeadershipWhere(user.id),
         deletedAt: null,
       },
     });
 
     if (existingTeam) {
-      return apiError("You already have a team");
+      return apiError("You already belong to a team");
     }
 
     // Check if user is already a player on another team
@@ -291,6 +299,66 @@ export async function POST(request: NextRequest) {
 
     const finalCaptainPhoto = (typeof captainPhoto === "string" && captainPhoto.trim()) ? captainPhoto.trim() : (captainRecord?.photo || null);
 
+    // Validate optional leadership & coaching staff assignments
+    const resolvedViceCaptainId = typeof viceCaptainId === "string" && viceCaptainId.trim() ? viceCaptainId.trim() : null;
+    const resolvedCoachId = typeof coachId === "string" && coachId.trim() ? coachId.trim() : null;
+    const resolvedAssistantCoachId = typeof assistantCoachId === "string" && assistantCoachId.trim() ? assistantCoachId.trim() : null;
+
+    const submittedRosterUserIds = new Set<string>([user.id]);
+    if (Array.isArray(body.players)) {
+      for (const p of body.players) {
+        if (p?.userId && typeof p.userId === "string") {
+          submittedRosterUserIds.add(p.userId);
+        }
+      }
+    }
+
+    if (resolvedViceCaptainId) {
+      if (resolvedViceCaptainId === user.id) {
+        return apiError("The team captain cannot also be assigned as vice captain.");
+      }
+      if (!submittedRosterUserIds.has(resolvedViceCaptainId)) {
+        return apiError("Vice captain must be one of the registered players on your roster.");
+      }
+    }
+
+    if (resolvedCoachId && resolvedAssistantCoachId && resolvedCoachId === resolvedAssistantCoachId) {
+      return apiError("Head coach and assistant coach must be two different accounts.");
+    }
+
+    for (const [label, staffUserId] of [
+      ["Coach", resolvedCoachId],
+      ["Assistant coach", resolvedAssistantCoachId],
+    ] as const) {
+      if (!staffUserId) continue;
+      const staffUser = await prisma.user.findUnique({
+        where: { id: staffUserId, deletedAt: null },
+        select: { id: true, ign: true },
+      });
+      if (!staffUser) {
+        return apiError(`${label} account not found.`);
+      }
+      // Block if already on another active team (unless they are on this new roster)
+      if (!submittedRosterUserIds.has(staffUserId)) {
+        const [otherLeadership, otherPlayer] = await Promise.all([
+          prisma.team.findFirst({
+            where: { ...teamLeadershipWhere(staffUserId), deletedAt: null },
+            select: { name: true },
+          }),
+          prisma.player.findFirst({
+            where: { userId: staffUserId, deletedAt: null, team: { deletedAt: null } },
+            include: { team: { select: { name: true } } },
+          }),
+        ]);
+        if (otherLeadership) {
+          return apiError(`${staffUser.ign} is already part of ${otherLeadership.name}.`);
+        }
+        if (otherPlayer) {
+          return apiError(`${staffUser.ign} is already an active player on ${otherPlayer.team.name}.`);
+        }
+      }
+    }
+
     // Create team + captain player record atomically
     const team = await prisma.$transaction(async (tx) => {
       const created = await tx.team.create({
@@ -303,17 +371,14 @@ export async function POST(request: NextRequest) {
           logo: logo || null,
           banner: banner || null,
           captainId: user.id,
+          viceCaptainId: resolvedViceCaptainId,
+          coachId: resolvedCoachId,
+          assistantCoachId: resolvedAssistantCoachId,
           status: TeamStatus.ACTIVE,
           isRecruiting: isRecruiting === undefined ? true : Boolean(isRecruiting),
         },
         include: {
-          captain: {
-            select: {
-              id: true,
-              ign: true,
-              photo: true,
-            },
-          },
+          ...TEAM_LEADERSHIP_INCLUDE,
         },
       });
 

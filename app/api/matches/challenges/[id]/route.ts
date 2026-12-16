@@ -2,11 +2,12 @@ import { NextRequest } from "next/server";
 import { requireActiveUser, requireAdmin, apiError, apiSuccess, createAuditLog } from "@/lib/api-utils";
 import { MatchChallengeStatus, AdminRoleType, ScrimVaultStatus } from "@/app/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
+import { canManageTeamOperations, getTeamManagerUserIds, teamOperationsWhere } from "@/lib/team-permissions";
 
-async function getCaptainTeam(userId: string) {
+async function getManagedTeam(userId: string) {
   return prisma.team.findFirst({
     where: {
-      captainId: userId,
+      ...teamOperationsWhere(userId),
       deletedAt: null,
       status: "ACTIVE",
     },
@@ -15,6 +16,8 @@ async function getCaptainTeam(userId: string) {
       name: true,
       tag: true,
       captainId: true,
+      viceCaptainId: true,
+      coachId: true,
     },
   });
 }
@@ -40,10 +43,10 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
       where: { id },
       include: {
         challengerTeam: {
-          select: { id: true, name: true, captainId: true, tag: true },
+          select: { id: true, name: true, captainId: true, viceCaptainId: true, coachId: true, tag: true },
         },
         challengedTeam: {
-          select: { id: true, name: true, captainId: true, tag: true },
+          select: { id: true, name: true, captainId: true, viceCaptainId: true, coachId: true, tag: true },
         },
       },
     });
@@ -58,9 +61,9 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
         return apiError("Only pending challenges can be accepted");
       }
 
-      const userCaptainTeam = await getCaptainTeam(user.id);
+      const userCaptainTeam = await getManagedTeam(user.id);
       if (!userCaptainTeam && !user.role) {
-        return apiError("Only an active team captain can accept match challenges", 403);
+        return apiError("Only an active captain, vice captain, or coach can accept match challenges", 403);
       }
 
       let acceptingTeamId: string | null = challenge.challengedTeamId;
@@ -70,8 +73,8 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
         }
         acceptingTeamId = userCaptainTeam?.id || null;
       } else {
-        if (challenge.challengedTeam?.captainId !== user.id && !user.role) {
-          return apiError("Only the challenged team captain can accept this match", 403);
+        if (!canManageTeamOperations(challenge.challengedTeam, user.id, user.role)) {
+          return apiError("Only the challenged team's captain, vice captain, or coach can accept this match", 403);
         }
       }
 
@@ -93,17 +96,22 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
         },
       });
 
-      // 1. Notify Challenger Captain
-      if (challenge.challengerTeam.captainId) {
-        await prisma.notification.create({
-          data: {
-            userId: challenge.challengerTeam.captainId,
-            type: "MATCH_SCHEDULED",
-            title: "⚔️ Public Scrim Challenge Accepted!",
-            message: `${userCaptainTeam?.name || 'A rival squad'} accepted your public challenge. Tournament admins & streamers have been notified!`,
-            linkUrl: "/challenge-arena",
-          },
-        });
+      // 1. Notify Challenger Leadership (Captain, Vice Captain, Coach)
+      const challengerManagers = getTeamManagerUserIds(challenge.challengerTeam);
+      if (challengerManagers.length > 0) {
+        await Promise.all(
+          challengerManagers.map(managerId =>
+            prisma.notification.create({
+              data: {
+                userId: managerId,
+                type: "MATCH_SCHEDULED",
+                title: "⚔️ Public Scrim Challenge Accepted!",
+                message: `${userCaptainTeam?.name || 'A rival squad'} accepted your public challenge. Tournament admins & streamers have been notified!`,
+                linkUrl: "/challenge-arena",
+              },
+            })
+          )
+        );
       }
 
       // 2. Notify Accepting Captain
@@ -187,8 +195,8 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
         return apiError("Only pending challenges can be rejected");
       }
 
-      if (challenge.challengedTeam?.captainId !== user.id && !user.role) {
-        return apiError("Only the challenged team captain can decline", 403);
+      if (!canManageTeamOperations(challenge.challengedTeam, user.id, user.role)) {
+        return apiError("Only the challenged team's captain, vice captain, or coach can decline", 403);
       }
 
       const updated = await prisma.matchChallenge.update({
@@ -217,8 +225,8 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
 
     // ── ACTION: Cancel Challenge ────────────────────────────────
     if (action === "cancel") {
-      if (challenge.challengerTeam.captainId !== user.id && !user.role) {
-        return apiError("Only the challenging team captain can cancel", 403);
+      if (!canManageTeamOperations(challenge.challengerTeam, user.id, user.role)) {
+        return apiError("Only the challenging team's captain, vice captain, or coach can cancel", 403);
       }
 
       const updated = await prisma.matchChallenge.update({

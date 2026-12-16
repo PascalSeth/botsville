@@ -1,11 +1,12 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Check, Copy, Crown, MapPin, Share2, Shield, Swords } from 'lucide-react';
 import { toast } from 'sonner';
-import type { TeamPlayer } from './team-types';
+import { getTeamRoleLabel } from '@/lib/team-permissions';
+import type { TeamPlayer, TeamStaffMember } from './team-types';
 import styles from '../my-team.module.css';
 
 interface Props {
@@ -18,12 +19,19 @@ interface Props {
     banner: string | null;
     teamCode?: string | null;
     isRecruiting?: boolean;
+    captainId?: string | null;
+    viceCaptainId?: string | null;
+    coachId?: string | null;
+    assistantCoachId?: string | null;
+    coach?: TeamStaffMember | null;
+    assistantCoach?: TeamStaffMember | null;
     players: TeamPlayer[];
   };
   isCaptain: boolean;
+  currentUserId?: string;
 }
 
-export default function TeamHero({ team, isCaptain }: Props) {
+export default function TeamHero({ team, isCaptain, currentUserId }: Props) {
   const [copied, setCopied] = useState(false);
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
   const [failedBanner, setFailedBanner] = useState<string | null>(null);
@@ -98,7 +106,7 @@ export default function TeamHero({ team, isCaptain }: Props) {
             <h1 className={styles.teamName}>{team.name}</h1>
             <div className={styles.identityMeta}>
               <span><MapPin size={12} /> {team.region || 'Ghana'}</span>
-              <span>{isCaptain ? 'Team captain' : 'Squad member'}</span>
+              <span>{currentUserId ? getTeamRoleLabel(team, currentUserId) : (isCaptain ? 'Team captain' : 'Squad member')}</span>
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { GameRole } from "@/app/generated/prisma/enums";
 
 import { prisma } from "@/lib/prisma";
 import { ensureTeamRosterBalance } from "@/lib/team-roster";
+import { canManageTeamLeadership, canManageTeamOperations } from "@/lib/team-permissions";
 
 // GET - Get team players
 export async function GET(
@@ -108,8 +109,8 @@ export async function POST(
       return apiError("Team not found", 404);
     }
 
-    if (team.captainId !== user.id && !user.role) {
-      return apiError("Only the team captain can add players", 403);
+    if (!canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can add players", 403);
     }
 
     // Check team size (max 20 players — 5 starters + up to 15 substitutes)
@@ -239,11 +240,14 @@ export async function POST(
       });
     }
 
-    // Optional: make new player captain immediately
-    if (body.makeCaptain || body.setCaptain) {
+    // Optional: make new player captain immediately (captain/admin only)
+    if ((body.makeCaptain || body.setCaptain) && canManageTeamLeadership(team, user.id, user.role)) {
       await prisma.team.update({
         where: { id },
-        data: { captainId: resolvedUserId },
+        data: {
+          captainId: resolvedUserId,
+          ...(team.viceCaptainId === resolvedUserId ? { viceCaptainId: null } : {}),
+        },
       });
     }
 

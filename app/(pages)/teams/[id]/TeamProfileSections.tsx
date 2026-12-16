@@ -154,7 +154,15 @@ export function TournamentHistory({ team }: { team: Team }) {
 export function TeamAbout({ team }: { team: Team }) {
   return <section className={styles.panel}>
     <div className={styles.panelHeading}><Shield size={17} /><h3>Squad details</h3></div>
-    <dl className={styles.details}><div><dt><MapPin size={14} />Region</dt><dd>{team.region || 'Ghana'}</dd></div><div><dt><Crown size={14} />Captain</dt><dd>{team.captain?.ign || 'Unassigned'}</dd></div><div><dt><Users size={14} />Members</dt><dd>{team.players.length} / 20</dd></div><div><dt><CalendarDays size={14} />Established</dt><dd>{formatDate(team.registeredAt)}</dd></div></dl>
+    <dl className={styles.details}>
+      <div><dt><MapPin size={14} />Region</dt><dd>{team.region || 'Ghana'}</dd></div>
+      <div><dt><Crown size={14} />Captain</dt><dd>{team.captain?.ign || 'Unassigned'}</dd></div>
+      {team.viceCaptain && <div><dt><Shield size={14} />Vice Captain</dt><dd>{team.viceCaptain.ign}</dd></div>}
+      {team.coach && <div><dt><Users size={14} />Head Coach</dt><dd>{team.coach.ign}</dd></div>}
+      {team.assistantCoach && <div><dt><Users size={14} />Asst. Coach</dt><dd>{team.assistantCoach.ign}</dd></div>}
+      <div><dt><Users size={14} />Members</dt><dd>{team.players.length} / 20</dd></div>
+      <div><dt><CalendarDays size={14} />Established</dt><dd>{formatDate(team.registeredAt)}</dd></div>
+    </dl>
   </section>;
 }
 

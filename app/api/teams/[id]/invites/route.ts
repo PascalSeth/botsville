@@ -11,6 +11,7 @@ import { InviteStatus } from "@/app/generated/prisma/enums";
 import { findUserByEmailOrIgn } from "@/lib/auth";
 
 import { prisma } from "@/lib/prisma";
+import { canManageTeamOperations } from "@/lib/team-permissions";
 
 // GET - List team invites (sent)
 export async function GET(
@@ -23,14 +24,14 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
 
-    // Verify team and captain
+    // Verify team and management permission (captain, vice captain, or coach)
     const team = await prisma.team.findUnique({
       where: { id },
-      select: { id: true, captainId: true },
+      select: { id: true, captainId: true, viceCaptainId: true, coachId: true, assistantCoachId: true },
     });
 
-    if (!team || team.captainId !== user.id) {
-      return apiError("Only team captain can view invites", 403);
+    if (!team || !canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can view invites", 403);
     }
 
     const where: Prisma.TeamInviteWhereInput = { teamId: id };
@@ -115,8 +116,8 @@ export async function POST(
       return apiError("Team not found", 404);
     }
 
-    if (team.captainId !== user.id) {
-      return apiError("Only team captain can send invites", 403);
+    if (!canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can send invites", 403);
     }
 
     // Check team size (max 20 players — 5 starters + up to 15 substitutes)
@@ -256,11 +257,11 @@ export async function DELETE(
 
     const team = await prisma.team.findUnique({
       where: { id },
-      select: { id: true, captainId: true },
+      select: { id: true, captainId: true, viceCaptainId: true, coachId: true, assistantCoachId: true },
     });
 
-    if (!team || team.captainId !== user.id) {
-      return apiError("Only team captain can cancel invites", 403);
+    if (!team || !canManageTeamOperations(team, user.id, user.role)) {
+      return apiError("Only the captain, vice captain, or coach can cancel invites", 403);
     }
 
     const invite = await prisma.teamInvite.findUnique({

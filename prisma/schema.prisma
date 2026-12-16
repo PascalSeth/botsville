@@ -342,6 +342,9 @@ model User {
   adminRole               AdminRole?
   ignHistory              IgnHistory[]
   captainOf               Team[]              @relation("TeamCaptain")
+  viceCaptainOf           Team[]              @relation("TeamViceCaptain")
+  coachOf                 Team[]              @relation("TeamCoach")
+  assistantCoachOf        Team[]              @relation("TeamAssistantCoach")
   fanArt                  FanArt[]
   fanArtReports           FanArtReport[]
   invitesSent             TeamInvite[]        @relation("InvitesSent")
@@ -473,7 +476,10 @@ model Team {
   banner          String?
   color           String?    @db.VarChar(7)
   region          String     // Accra | Kumasi | Takoradi | Tema | Cape Coast
-  captainId       String?
+  captainId        String?
+  viceCaptainId    String?
+  coachId          String?
+  assistantCoachId String?
   status          TeamStatus @default(ACTIVE)
   isRecruiting    Boolean    @default(true)
   isDraftTeam     Boolean    @default(false)
@@ -486,6 +492,9 @@ model Team {
 
   // Relations
   captain           User?                    @relation("TeamCaptain", fields: [captainId], references: [id])
+  viceCaptain       User?                    @relation("TeamViceCaptain", fields: [viceCaptainId], references: [id])
+  coach             User?                    @relation("TeamCoach", fields: [coachId], references: [id])
+  assistantCoach    User?                    @relation("TeamAssistantCoach", fields: [assistantCoachId], references: [id])
   players           Player[]
   nameHistory       TeamNameHistory[]
   registrations     TournamentRegistration[]
@@ -515,6 +524,10 @@ model Team {
   @@index([status])
   @@index([region])
   @@index([isRecruiting])
+  @@index([captainId])
+  @@index([viceCaptainId])
+  @@index([coachId])
+  @@index([assistantCoachId])
   @@map("teams")
 }
 

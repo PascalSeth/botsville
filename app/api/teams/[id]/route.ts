@@ -12,6 +12,14 @@ import { prisma } from "@/lib/prisma";
 import { teamTransaction } from '@/lib/team-transaction';
 import { isTeamApplication } from '@/lib/team-invites';
 import { TeamActionError } from '@/lib/team-lineup';
+import {
+  TEAM_LEADERSHIP_INCLUDE,
+  canManageTeamLeadership,
+  canManageTeamOperations,
+  isTeamAssistantCoach,
+  isTeamCoach,
+  teamLeadershipWhere,
+} from '@/lib/team-permissions';
 import { invalidatePattern } from '@/lib/redis';
 
 export const dynamic = "force-dynamic";
@@ -27,13 +35,7 @@ export async function GET(
     const { id } = await params;
 
     const teamInclude = {
-      captain: {
-        select: {
-          id: true,
-          ign: true,
-          photo: true,
-        },
-      },
+      ...TEAM_LEADERSHIP_INCLUDE,
       players: {
         where: { deletedAt: null },
         include: {
@@ -168,14 +170,48 @@ export async function PUT(
     const user = await requireActiveUser();
     const { id } = await params;
     const body = await request.json();
-    const { name, tag, region, color, logo, banner, isRecruiting, captainId } = body;
+    const {
+      name,
+      tag,
+      region,
+      color,
+      logo,
+      banner,
+      isRecruiting,
+      captainId,
+      viceCaptainId,
+      coachId,
+      assistantCoachId,
+      leaveStaff,
+    } = body;
+
+    // Allow Coach or Assistant Coach to voluntarily step down from their staff role
+    if (leaveStaff === true) {
+      const updated = await teamTransaction(async tx => {
+        const current = await tx.team.findUnique({ where: { id } });
+        if (!current || current.deletedAt) throw new TeamActionError('Team not found', 404);
+        const data: Record<string, unknown> = {};
+        if (isTeamCoach(current, user.id)) data.coachId = null;
+        if (isTeamAssistantCoach(current, user.id)) data.assistantCoachId = null;
+        if (!Object.keys(data).length) {
+          throw new TeamActionError('You do not hold a coaching staff role on this team.', 400);
+        }
+        return tx.team.update({
+          where: { id },
+          data,
+          include: TEAM_LEADERSHIP_INCLUDE,
+        });
+      });
+      await invalidatePattern('teams:*');
+      return apiSuccess({ message: 'You have stepped down from coaching staff.', team: updated });
+    }
 
     if (captainId !== undefined) {
       if (Object.keys(body).some(key => key !== 'captainId')) return apiError('Transfer captaincy separately from team settings.');
       const updated = await teamTransaction(async tx => {
         const current = await tx.team.findUnique({ where: { id }, include: { players: { where: { deletedAt: null } } } });
         if (!current || current.deletedAt) throw new TeamActionError('Team not found', 404);
-        if (current.captainId !== user.id && !user.role) throw new TeamActionError('Only the current captain can transfer captaincy', 403);
+        if (!canManageTeamLeadership(current, user.id, user.role)) throw new TeamActionError('Only the current captain can transfer captaincy', 403);
         const successor = current.players.find(p => p.userId === captainId || p.id === captainId);
         if (!successor?.userId) throw new TeamActionError('Choose an active teammate with a registered account.');
         if (successor.userId === current.captainId) throw new TeamActionError('This player is already the captain.');
@@ -184,13 +220,18 @@ export async function PUT(
         const pending = await tx.teamInvite.findMany({ where: { teamId: id, status: 'PENDING' }, include: { fromUser: { select: { ign: true } } } });
         const applications = pending.filter(invite => isTeamApplication({ ...invite, team: current }));
         await tx.teamInvite.updateMany({ where: { id: { in: applications.map(invite => invite.id) } }, data: { toUserId: successor.userId } });
-        return tx.team.update({ where: { id }, data: { captainId: successor.userId } });
+        const nextViceCaptainId = current.viceCaptainId === successor.userId ? null : current.viceCaptainId;
+        return tx.team.update({
+          where: { id },
+          data: { captainId: successor.userId, viceCaptainId: nextViceCaptainId },
+          include: TEAM_LEADERSHIP_INCLUDE,
+        });
       });
       await invalidatePattern('teams:*');
       return apiSuccess({ message: 'Captaincy transferred successfully', team: updated });
     }
 
-    // Get team and verify captain
+    // Get team and verify permissions
     const team = await prisma.team.findUnique({
       where: { id },
       include: {
@@ -205,8 +246,14 @@ export async function PUT(
       return apiError("Team not found", 404);
     }
 
-    if (team.captainId !== user.id && !user.role) {
-      return apiError("Only the team captain can update the team", 403);
+    const bodyKeys = Object.keys(body).filter(k => body[k] !== undefined);
+    const onlyTogglingRecruiting = bodyKeys.length === 1 && bodyKeys[0] === 'isRecruiting';
+    if (onlyTogglingRecruiting) {
+      if (!canManageTeamOperations(team, user.id, user.role)) {
+        return apiError("Only the captain, vice captain, or coach can update recruitment status", 403);
+      }
+    } else if (!canManageTeamLeadership(team, user.id, user.role)) {
+      return apiError("Only the team captain can update team settings or leadership roles", 403);
     }
 
     const updateData: Record<string, unknown> = {};
@@ -315,6 +362,96 @@ export async function PUT(
       updateData.isRecruiting = isRecruiting;
     }
 
+    // Optional leadership & coaching staff updates
+    const newlyAssignedNotifications: Array<{ userId: string; title: string; message: string }> = [];
+
+    if (viceCaptainId !== undefined) {
+      const normalizedVc = typeof viceCaptainId === "string" && viceCaptainId.trim() ? viceCaptainId.trim() : null;
+      if (!normalizedVc) {
+        updateData.viceCaptainId = null;
+      } else {
+        const member = team.players.find(p => p.userId === normalizedVc || p.id === normalizedVc);
+        if (!member?.userId) {
+          return apiError("Vice captain must be an active teammate with a registered Botsville account.");
+        }
+        if (member.userId === team.captainId) {
+          return apiError("The team captain cannot also be assigned as vice captain.");
+        }
+        updateData.viceCaptainId = member.userId;
+        if (member.userId !== team.viceCaptainId) {
+          newlyAssignedNotifications.push({
+            userId: member.userId,
+            title: `Appointed Vice Captain of ${team.name}`,
+            message: `You have been appointed Vice Captain of ${team.name} [${team.tag}]. You can now manage lineup, recruitment, and match challenges.`,
+          });
+        }
+      }
+    }
+
+    const nextCoachId =
+      coachId !== undefined
+        ? (typeof coachId === "string" && coachId.trim() ? coachId.trim() : null)
+        : team.coachId;
+    const nextAssistantCoachId =
+      assistantCoachId !== undefined
+        ? (typeof assistantCoachId === "string" && assistantCoachId.trim() ? assistantCoachId.trim() : null)
+        : team.assistantCoachId;
+
+    if (nextCoachId && nextAssistantCoachId && nextCoachId === nextAssistantCoachId) {
+      return apiError("Head coach and assistant coach must be two different accounts.");
+    }
+
+    for (const [field, label, rawValue, prevValue] of [
+      ["coachId", "Head Coach", coachId, team.coachId],
+      ["assistantCoachId", "Assistant Coach", assistantCoachId, team.assistantCoachId],
+    ] as const) {
+      if (rawValue === undefined) continue;
+      const normalized = typeof rawValue === "string" && rawValue.trim() ? rawValue.trim() : null;
+      if (!normalized) {
+        updateData[field] = null;
+        continue;
+      }
+      const staffUser = await prisma.user.findUnique({
+        where: { id: normalized, deletedAt: null },
+        select: { id: true, ign: true },
+      });
+      if (!staffUser) {
+        return apiError(`${label} account not found.`);
+      }
+      const isAlreadyOnThisTeam =
+        team.captainId === staffUser.id ||
+        team.players.some(p => p.userId === staffUser.id);
+      if (!isAlreadyOnThisTeam) {
+        const [otherLeadership, otherPlayer] = await Promise.all([
+          prisma.team.findFirst({
+            where: { ...teamLeadershipWhere(staffUser.id), deletedAt: null, id: { not: team.id } },
+            select: { name: true },
+          }),
+          prisma.player.findFirst({
+            where: { userId: staffUser.id, deletedAt: null, team: { deletedAt: null, id: { not: team.id } } },
+            include: { team: { select: { name: true } } },
+          }),
+        ]);
+        if (otherLeadership) {
+          return apiError(`${staffUser.ign} is already assigned to ${otherLeadership.name}.`);
+        }
+        if (otherPlayer) {
+          return apiError(`${staffUser.ign} is already an active player on ${otherPlayer.team.name}.`);
+        }
+      }
+      updateData[field] = staffUser.id;
+      if (staffUser.id !== prevValue && staffUser.id !== user.id) {
+        newlyAssignedNotifications.push({
+          userId: staffUser.id,
+          title: `Appointed ${label} of ${team.name}`,
+          message:
+            field === "coachId"
+              ? `You have been appointed Head Coach of ${team.name} [${team.tag}]. Visit My Team to manage lineup, recruitment, and challenges.`
+              : `You have been appointed Assistant Coach of ${team.name} [${team.tag}]. Visit My Team to view your squad hub.`,
+        });
+      }
+    }
+
     if (Object.keys(updateData).length === 0) {
       return apiError("No fields to update");
     }
@@ -334,15 +471,27 @@ export async function PUT(
       where: { id },
       data: updateData,
       include: {
-        captain: {
-          select: {
-            id: true,
-            ign: true,
-            photo: true,
-          },
-        },
+        ...TEAM_LEADERSHIP_INCLUDE,
       },
     });
+
+    if (newlyAssignedNotifications.length > 0) {
+      await Promise.all(
+        newlyAssignedNotifications.map(n =>
+          prisma.notification
+            .create({
+              data: {
+                userId: n.userId,
+                type: "CAPTAIN_TRANSFERRED",
+                title: n.title,
+                message: n.message,
+                linkUrl: "/my-team",
+              },
+            })
+            .catch(err => console.error("Leadership notification error:", err))
+        )
+      );
+    }
 
     await invalidatePattern("teams:*");
     return apiSuccess({

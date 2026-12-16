@@ -1,3 +1,9 @@
+export interface TeamStaffMember {
+  id: string;
+  ign: string;
+  photo: string | null;
+}
+
 export interface TeamPlayer {
   id: string;
   ign: string;

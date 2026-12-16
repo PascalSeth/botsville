@@ -51,6 +51,10 @@ export async function DELETE(
       where: { id },
       data: {
         deletedAt: new Date(),
+        captainId: null,
+        viceCaptainId: null,
+        coachId: null,
+        assistantCoachId: null,
         status: TeamStatus.INACTIVE,
         name: `${team.name.trim()} [disbanded-${disbandedSuffix}]`,
         tag: `D${randomSuffix}`,

@@ -4,6 +4,7 @@ import { TeamStatus } from "@/app/generated/prisma/enums";
 import { invalidatePattern } from "@/lib/redis";
 import { teamTransaction } from "@/lib/team-transaction";
 import { planLineupChange, parseTeamRole, chooseJoinPosition, TeamActionError } from "@/lib/team-lineup";
+import { canManageTeamLeadership, canManageTeamOperations } from "@/lib/team-permissions";
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; playerId: string }> }) {
   try {
@@ -16,11 +17,14 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         include: { team: { include: { players: { where: { deletedAt: null } } } } },
       });
       if (!player || player.deletedAt || player.teamId !== id || player.team.deletedAt) throw new TeamActionError('Player not found', 404);
-      const manager = player.team.captainId === user.id || Boolean(user.role);
-      if (!manager && player.userId !== user.id) throw new TeamActionError('Only the team captain can manage team members', 403);
+      const manager = canManageTeamOperations(player.team, user.id, user.role);
+      if (!manager && player.userId !== user.id) throw new TeamActionError('Only the captain, vice captain, or coach can manage team members', 403);
       const lineupKeys = ['role', 'isSubstitute', 'replacePlayerId', 'swapRoleWithPlayerId', 'swapRoleIfTaken'];
       const changesLineup = lineupKeys.some(key => body[key] !== undefined);
-      if (!manager && (changesLineup || body.transferToTeamId !== undefined)) throw new TeamActionError('Only the team captain can change the lineup or transfer players', 403);
+      if (!manager && (changesLineup || body.transferToTeamId !== undefined)) throw new TeamActionError('Only the captain, vice captain, or coach can change the lineup', 403);
+      if (body.transferToTeamId !== undefined && !canManageTeamLeadership(player.team, user.id, user.role)) {
+        throw new TeamActionError('Only the team captain or an admin can transfer players to another team', 403);
+      }
 
       const data: Record<string, unknown> = {};
       if (body.ign !== undefined) {
@@ -42,6 +46,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         if (!target || target.deletedAt) throw new TeamActionError('Target team not found', 404);
         if (target.id === id) throw new TeamActionError('Player is already on that team');
         if (target.players.length >= 20) throw new TeamActionError('Target team is full (maximum 20 players)');
+        const oldTeamClear: Record<string, null> = {};
+        if (player.userId && player.team.viceCaptainId === player.userId) oldTeamClear.viceCaptainId = null;
+        if (player.userId && player.team.coachId === player.userId) oldTeamClear.coachId = null;
+        if (player.userId && player.team.assistantCoachId === player.userId) oldTeamClear.assistantCoachId = null;
+        if (Object.keys(oldTeamClear).length > 0) {
+          await tx.team.update({ where: { id }, data: oldTeamClear });
+        }
         const transferred = await tx.player.update({ where: { id: playerId }, data: { teamId: target.id, isSubstitute: chooseJoinPosition(target.players, player.role, player.isSubstitute ? true : undefined) } });
         return { message: 'Player transferred successfully', player: transferred };
       }
@@ -95,11 +106,11 @@ export async function DELETE(
       return apiError("Player not found", 404);
     }
 
-    // Verify captain or admin
-    if (player.team.captainId !== user.id && !user.role) {
+    // Verify captain, vice captain, coach, or admin
+    if (!canManageTeamOperations(player.team, user.id, user.role)) {
       // Allow players to leave themselves
       if (player.userId !== user.id) {
-        return apiError("Only the team captain can remove players", 403);
+        return apiError("Only the captain, vice captain, or coach can remove players", 403);
       }
     }
 
@@ -127,6 +138,14 @@ export async function DELETE(
       data: { deletedAt: new Date() },
     });
 
+    // Clear vice captaincy automatically if the removed/leaving player held it
+    if (player.userId && player.team.viceCaptainId === player.userId && !isCaptainLeaving) {
+      await tx.team.update({
+        where: { id },
+        data: { viceCaptainId: null },
+      });
+    }
+
 
     // If no captaincy transfer was required but captain left anyway (no eligible players),
     // properly disband the team so its name, tag, teamCode, players, and invites are fully freed
@@ -139,6 +158,9 @@ export async function DELETE(
         data: {
           deletedAt: new Date(),
           captainId: null,
+          viceCaptainId: null,
+          coachId: null,
+          assistantCoachId: null,
           status: TeamStatus.INACTIVE,
           name: `${player.team.name.replace(/\[disbanded-.*?\]/, "").trim()} [disbanded-${disbandedSuffix}]`,
           tag: `D${randomSuffix}`,

@@ -1,59 +1,86 @@
 import { requireActiveUser, apiError, apiSuccess, generateUniqueTeamCode } from "@/lib/api-utils";
 import { prisma } from "@/lib/prisma";
+import {
+  TEAM_LEADERSHIP_INCLUDE,
+  canManageTeamOperations,
+  isTeamAssistantCoach,
+  isTeamCaptain,
+  isTeamCoach,
+  isTeamViceCaptain,
+  teamLeadershipWhere,
+} from "@/lib/team-permissions";
 
-// GET - Get current user's team with full details
+const MY_TEAM_INCLUDE = {
+  ...TEAM_LEADERSHIP_INCLUDE,
+  players: {
+    where: { deletedAt: null },
+    select: {
+      id: true,
+      ign: true,
+      role: true,
+      photo: true,
+      isSubstitute: true,
+      user: {
+        select: {
+          id: true,
+          ign: true,
+          photo: true,
+        },
+      },
+    },
+    orderBy: [
+      { isSubstitute: "asc" as const },
+      { role: "asc" as const },
+    ],
+  },
+};
+
+function enrichMyTeamResponse<T extends {
+  id: string;
+  teamCode: string | null;
+  captainId: string | null;
+  viceCaptainId: string | null;
+  coachId: string | null;
+  assistantCoachId: string | null;
+}>(team: T, teamCode: string, userId: string) {
+  return {
+    ...team,
+    teamCode,
+    isCaptain: isTeamCaptain(team, userId),
+    isViceCaptain: isTeamViceCaptain(team, userId),
+    isCoach: isTeamCoach(team, userId),
+    isAssistantCoach: isTeamAssistantCoach(team, userId),
+    canManage: canManageTeamOperations(team, userId),
+  };
+}
+
+// GET - Get current user's team with full details (captain, vice captain, coach, asst. coach, or player)
 export async function GET() {
   try {
     const user = await requireActiveUser();
 
-    // Check if user is a captain of a team
-    const captainOf = await prisma.team.findFirst({
+    // 1. Check if user holds a leadership or coaching role on an active team
+    const leadershipTeam = await prisma.team.findFirst({
       where: {
-        captainId: user.id,
+        ...teamLeadershipWhere(user.id),
         deletedAt: null,
       },
-      include: {
-        players: {
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            ign: true,
-            role: true,
-            photo: true,
-            isSubstitute: true,
-            user: {
-              select: {
-                id: true,
-                ign: true,
-                photo: true,
-              },
-            },
-          },
-          orderBy: [
-            { isSubstitute: "asc" },
-            { role: "asc" },
-          ],
-        },
-      },
+      include: MY_TEAM_INCLUDE,
     });
 
-    if (captainOf) {
-      let teamCode = captainOf.teamCode;
+    if (leadershipTeam) {
+      let teamCode = leadershipTeam.teamCode;
       if (!teamCode) {
         teamCode = await generateUniqueTeamCode();
         await prisma.team.update({
-          where: { id: captainOf.id },
+          where: { id: leadershipTeam.id },
           data: { teamCode },
         });
       }
-      return apiSuccess({
-        ...captainOf,
-        teamCode,
-        isCaptain: true,
-      });
+      return apiSuccess(enrichMyTeamResponse(leadershipTeam, teamCode, user.id));
     }
 
-    // Check if user is a player on a team
+    // 2. Check if user is a player on a team
     const playerRecord = await prisma.player.findFirst({
       where: {
         userId: user.id,
@@ -61,29 +88,7 @@ export async function GET() {
       },
       include: {
         team: {
-          include: {
-            players: {
-              where: { deletedAt: null },
-              select: {
-                id: true,
-                ign: true,
-                role: true,
-                photo: true,
-                isSubstitute: true,
-                user: {
-                  select: {
-                    id: true,
-                    ign: true,
-                    photo: true,
-                  },
-                },
-              },
-              orderBy: [
-                { isSubstitute: "asc" },
-                { role: "asc" },
-              ],
-            },
-          },
+          include: MY_TEAM_INCLUDE,
         },
       },
     });
@@ -102,11 +107,7 @@ export async function GET() {
           data: { teamCode },
         });
       }
-      return apiSuccess({
-        ...playerRecord.team,
-        teamCode,
-        isCaptain: playerRecord.team.captainId === user.id,
-      });
+      return apiSuccess(enrichMyTeamResponse(playerRecord.team, teamCode, user.id));
     }
 
     // No team found

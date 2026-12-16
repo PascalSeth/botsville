@@ -74,7 +74,7 @@ export default function ChallengeArenaPage() {
             id: t.id,
             name: t.name,
             tag: t.tag,
-            isCaptain: Boolean(t.isCaptain || t.captainId === session.user?.id),
+            isCaptain: Boolean(t.canManage || t.isCaptain || t.captainId === session.user?.id || t.viceCaptainId === session.user?.id || t.coachId === session.user?.id),
           });
         }
       }
@@ -138,7 +138,7 @@ export default function ChallengeArenaPage() {
     }
 
     if (!myTeam.isCaptain) {
-      toast.error('Only Team Captains can accept match challenges');
+      toast.error('Only the Captain, Vice Captain, or Coach can accept match challenges');
       return;
     }
 
@@ -168,7 +168,7 @@ export default function ChallengeArenaPage() {
   const handlePostChallenge = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!myTeam || !myTeam.isCaptain) {
-      toast.error('Only Team Captains can post challenges');
+      toast.error('Only the Captain, Vice Captain, or Coach can post challenges');
       return;
     }
 

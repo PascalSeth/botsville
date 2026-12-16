@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireActiveUser, apiError, apiSuccess } from "@/lib/api-utils";
+import { teamOperationsWhere } from "@/lib/team-permissions";
 
 function getWeekStart(value?: string): Date {
   const now = value ? new Date(value) : new Date();
@@ -16,7 +17,7 @@ function getWeekStart(value?: string): Date {
 async function getCaptainTeam(userId: string) {
   return prisma.team.findFirst({
     where: {
-      captainId: userId,
+      ...teamOperationsWhere(userId),
       deletedAt: null,
       status: "ACTIVE",
     },
@@ -135,7 +136,7 @@ export async function PUT(request: NextRequest) {
 
     const captainTeam = await getCaptainTeam(user.id);
     if (!captainTeam) {
-      return apiError("Only team captains can set scrim availability", 403);
+      return apiError("Only the captain, vice captain, or coach can set scrim availability", 403);
     }
 
     const latestPing = await prisma.weeklyScrimPing.findFirst({

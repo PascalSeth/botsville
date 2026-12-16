@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { teamTransaction } from '@/lib/team-transaction';
 import { isTeamApplication, invitedRole } from '@/lib/team-invites';
 import { chooseJoinPosition, parseTeamRole, TeamActionError } from '@/lib/team-lineup';
+import { canManageTeamOperations } from '@/lib/team-permissions';
 
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
       if (!invite || invite.team.deletedAt) throw new TeamActionError('Invite or team no longer exists', 404);
       const application = isTeamApplication(invite);
       const recipient = invite.toUserId ? invite.toUserId === user.id : invite.toIGN.toLowerCase() === user.ign.toLowerCase();
-      if (application ? invite.team.captainId !== user.id : !recipient) throw new TeamActionError(application ? 'Only the current captain can review this application' : 'Only the invited player can respond to this invite', 403);
+      if (application ? !canManageTeamOperations(invite.team, user.id, user.role) : !recipient) throw new TeamActionError(application ? 'Only the captain, vice captain, or coach can review this application' : 'Only the invited player can respond to this invite', 403);
       if (invite.status !== 'PENDING') throw new TeamActionError('This request has already been handled', 409);
       if (invite.expiresAt <= new Date()) throw new TeamActionError('This request has expired');
       const nextStatus = action === 'accept' ? 'ACCEPTED' : 'DECLINED';

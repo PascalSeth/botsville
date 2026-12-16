@@ -3,6 +3,7 @@ import type { Prisma } from "@/app/generated/prisma/client";
 import { requireActiveUser, apiError, apiSuccess } from "@/lib/api-utils";
 import { MatchChallengeStatus } from "@/app/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
+import { getTeamManagerUserIds, teamOperationsWhere } from "@/lib/team-permissions";
 
 function getWeekStart(value?: string): Date {
   const now = value ? new Date(value) : new Date();
@@ -15,10 +16,10 @@ function getWeekStart(value?: string): Date {
   return weekStart;
 }
 
-async function getCaptainTeam(userId: string) {
+async function getManagedTeam(userId: string) {
   return prisma.team.findFirst({
     where: {
-      captainId: userId,
+      ...teamOperationsWhere(userId),
       deletedAt: null,
       status: "ACTIVE",
     },
@@ -27,6 +28,8 @@ async function getCaptainTeam(userId: string) {
       name: true,
       tag: true,
       captainId: true,
+      viceCaptainId: true,
+      coachId: true,
     },
   });
 }
@@ -95,9 +98,9 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireActiveUser();
 
-    const captainTeam = await getCaptainTeam(user.id);
+    const captainTeam = await getManagedTeam(user.id);
     if (!captainTeam && !user.role) {
-      return apiError("Only active team captains can issue match challenges", 403);
+      return apiError("Only the captain, vice captain, or coach can issue match challenges", 403);
     }
 
     const body = await request.json();
@@ -124,7 +127,7 @@ export async function POST(request: NextRequest) {
           deletedAt: null,
           status: "ACTIVE",
         },
-        select: { id: true, name: true, captainId: true },
+        select: { id: true, name: true, captainId: true, viceCaptainId: true, coachId: true },
       });
 
       if (!targetTeam) {
@@ -154,17 +157,22 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Notify targeted captain if direct challenge
-    if (targetTeam?.captainId) {
-      await prisma.notification.create({
-        data: {
-          userId: targetTeam.captainId,
-          type: "MATCH_SCHEDULED",
-          title: "Direct Squad Challenge!",
-          message: `${captainTeam.name} has issued a direct match challenge to your squad.`,
-          linkUrl: "/challenge-arena",
-        },
-      });
+    // Notify targeted team leadership if direct challenge
+    const targetManagers = getTeamManagerUserIds(targetTeam);
+    if (targetManagers.length > 0 && captainTeam) {
+      await Promise.all(
+        targetManagers.map(managerId =>
+          prisma.notification.create({
+            data: {
+              userId: managerId,
+              type: "MATCH_SCHEDULED",
+              title: "Direct Squad Challenge!",
+              message: `${captainTeam.name} has issued a direct match challenge to your squad.`,
+              linkUrl: "/challenge-arena",
+            },
+          })
+        )
+      );
     }
 
     return apiSuccess({ challenge }, 201);

@@ -34,10 +34,16 @@ export interface Team {
   banner: string | null;
   isRecruiting?: boolean;
   captainId: string;
+  viceCaptainId?: string | null;
+  coachId?: string | null;
+  assistantCoachId?: string | null;
   trophies: string[];
   totalPrizeMoney: number;
   registeredAt: string;
   captain?: { id: string; ign: string; photo: string | null } | null;
+  viceCaptain?: { id: string; ign: string; photo: string | null } | null;
+  coach?: { id: string; ign: string; photo: string | null } | null;
+  assistantCoach?: { id: string; ign: string; photo: string | null } | null;
   players: Player[];
   standings: Standing[];
   nameHistory: { oldName: string; oldTag: string; changedAt: string }[];

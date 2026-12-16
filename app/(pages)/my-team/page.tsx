@@ -19,7 +19,7 @@ import TeamChallengeArenaView from './components/TeamChallengeArenaView';
 import TeamSettingsView from './components/TeamSettingsView';
 import TeamLeadershipView from './components/TeamLeadershipView';
 import styles from './my-team.module.css';
-import type { TeamRequest } from './components/team-types';
+import type { TeamRequest, TeamStaffMember } from './components/team-types';
 
 interface Player {
   id: string;
@@ -45,7 +45,18 @@ interface Team {
   status: string;
   isRecruiting?: boolean;
   captainId: string;
+  viceCaptainId?: string | null;
+  coachId?: string | null;
+  assistantCoachId?: string | null;
+  captain?: TeamStaffMember | null;
+  viceCaptain?: TeamStaffMember | null;
+  coach?: TeamStaffMember | null;
+  assistantCoach?: TeamStaffMember | null;
   isCaptain?: boolean;
+  isViceCaptain?: boolean;
+  isCoach?: boolean;
+  isAssistantCoach?: boolean;
+  canManage?: boolean;
   players: Player[];
 }
 
@@ -216,8 +227,20 @@ function MyTeamContent() {
         const d = await res.json();
         const teamObj = d && (d.id ? d : d.team ? d.team : null);
         if (teamObj && teamObj.id) {
-          const isCapt = teamObj.captainId === session?.user?.id || Boolean(teamObj.isCaptain);
-          setTeam({ ...teamObj, isCaptain: isCapt });
+          const uid = session?.user?.id;
+          const isCapt = teamObj.captainId === uid || Boolean(teamObj.isCaptain);
+          const isVc = Boolean(uid && teamObj.viceCaptainId === uid) || Boolean(teamObj.isViceCaptain);
+          const isCoachRole = Boolean(uid && teamObj.coachId === uid) || Boolean(teamObj.isCoach);
+          const isAsstCoachRole = Boolean(uid && teamObj.assistantCoachId === uid) || Boolean(teamObj.isAssistantCoach);
+          const canManageTeam = Boolean(teamObj.canManage || isCapt || isVc || isCoachRole);
+          setTeam({
+            ...teamObj,
+            isCaptain: isCapt,
+            isViceCaptain: isVc,
+            isCoach: isCoachRole,
+            isAssistantCoach: isAsstCoachRole,
+            canManage: canManageTeam,
+          });
         } else {
           setTeam(null);
         }
@@ -244,7 +267,7 @@ function MyTeamContent() {
 
   // ── Fetch Pending Applications/Invites ────────────────────
   const fetchInvites = useCallback(async () => {
-    if (!team?.id || !team.isCaptain) { setInvites([]); return; }
+    if (!team?.id || !(team.canManage || team.isCaptain)) { setInvites([]); return; }
     try {
       setLoadingInvites(true);
       const res = await fetch(`/api/teams/${team.id}/invites`, { cache: 'no-store' });
@@ -257,7 +280,7 @@ function MyTeamContent() {
     } finally {
       setLoadingInvites(false);
     }
-  }, [team?.id, team?.isCaptain]);
+  }, [team?.id, team?.canManage, team?.isCaptain]);
 
 
   // ── Fetch Challenges ──────────────────────────────────────
@@ -452,7 +475,58 @@ function MyTeamContent() {
     const res = await fetch('/api/teams/' + team.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Unable to save team settings');
-    setTeam(prev => prev ? { ...prev, ...data.team, isCaptain: data.team.captainId === session?.user?.id } : prev);
+    const uid = session?.user?.id;
+    setTeam(prev => {
+      if (!prev) return prev;
+      const merged = { ...prev, ...data.team };
+      const isCapt = merged.captainId === uid;
+      const isVc = Boolean(uid && merged.viceCaptainId === uid);
+      const isCoachRole = Boolean(uid && merged.coachId === uid);
+      const isAsstCoachRole = Boolean(uid && merged.assistantCoachId === uid);
+      return {
+        ...merged,
+        isCaptain: isCapt,
+        isViceCaptain: isVc,
+        isCoach: isCoachRole,
+        isAssistantCoach: isAsstCoachRole,
+        canManage: isCapt || isVc || isCoachRole,
+      };
+    });
+  };
+
+  const handleUpdateLeadership = async (updates: {
+    viceCaptainId?: string | null;
+    coachId?: string | null;
+    assistantCoachId?: string | null;
+  }): Promise<boolean> => {
+    try {
+      await handleUpdateTeamSettings(updates);
+      await fetchMyTeam();
+      toast.success('Leadership and coaching staff updated.');
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to update leadership');
+      return false;
+    }
+  };
+
+  const handleLeaveStaff = async (): Promise<boolean> => {
+    if (!team) return false;
+    try {
+      const res = await fetch('/api/teams/' + team.id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leaveStaff: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to step down');
+      toast.success('You have stepped down from coaching staff.');
+      await fetchMyTeam();
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to step down');
+      return false;
+    }
   };
 
   const handleTransferCaptaincy = async (captainId: string): Promise<boolean> => {
@@ -670,21 +744,22 @@ function MyTeamContent() {
   }
 
   const isCaptain = Boolean(team.isCaptain);
+  const canManage = Boolean(team.canManage || isCaptain);
   const incomingApplications = invites.filter(inv => inv.kind === 'APPLICATION');
   const sentInvites = invites.filter(inv => inv.kind === 'INVITE');
 
   const captain = team.players.find(player => player.user?.id === team.captainId);
   const tabs = [
-    { key: 'roster', label: 'Lineup', mobileLabel: 'Lineup', detail: 'Players & positions', icon: Shield, badge: 0 },
+    { key: 'roster', label: 'Lineup', mobileLabel: 'Lineup', detail: 'Players & staff', icon: Shield, badge: 0 },
     { key: 'recruitment', label: 'Recruitment', mobileLabel: 'Recruit', detail: 'Build your squad', icon: UserCheck, badge: incomingApplications.length },
     { key: 'challenges', label: 'Match lobby', mobileLabel: 'Matches', detail: 'Find your next rival', icon: Swords, badge: challenges.length },
-    { key: 'settings', label: 'Team settings', mobileLabel: 'Settings', detail: 'Identity & captaincy', icon: Settings, badge: 0 },
+    { key: 'settings', label: 'Team settings', mobileLabel: 'Settings', detail: 'Identity & leadership', icon: Settings, badge: 0 },
   ] as const;
 
   return (
     <div className={styles.shell}>
       <div className={styles.frame}>
-        <TeamHero team={team} isCaptain={isCaptain} />
+        <TeamHero team={team} isCaptain={isCaptain} currentUserId={session?.user?.id} />
         <div className={styles.workspace}>
           <aside className={styles.sidebar}>
             <div className={styles.sidebarLabel + ' ' + styles.eyebrow}>Control room</div>
@@ -699,17 +774,21 @@ function MyTeamContent() {
               <Gamepad2 size={24} strokeWidth={1} className="mb-4 text-slate-600" />
               <p className={styles.eyebrow}>Your squad</p>
               <p className="mt-3 text-xs font-semibold text-slate-300">{team.players.length} / 20 players</p>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-500">Captain: {captain?.ign || 'Assigned'}</p>
-
+              <div className="mt-2 space-y-1 text-[10px] leading-relaxed text-slate-500">
+                <p>Captain: <span className="text-slate-300">{team.captain?.ign || captain?.ign || 'Assigned'}</span></p>
+                {team.viceCaptain && <p>Vice Captain: <span className="text-sky-300">{team.viceCaptain.ign}</span></p>}
+                {team.coach && <p>Coach: <span className="text-emerald-300">{team.coach.ign}</span></p>}
+                {team.assistantCoach && <p>Asst. Coach: <span className="text-violet-300">{team.assistantCoach.ign}</span></p>}
+              </div>
             </div>
           </aside>
           <main className={styles.content}>
             <AnimatePresence mode="wait">
               <motion.div key={activeTab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .18 }}>
-                {activeTab === 'roster' && <TeamRosterView team={team} isCaptain={isCaptain} currentUserId={session?.user?.id} onRemovePlayer={handleRemovePlayer} onEditPlayer={handleEditPlayer} onOpenRecruitment={() => setActiveTab('recruitment')} onOpenSettings={() => setActiveTab('settings')} />}
-                {activeTab === 'recruitment' && <TeamRecruitmentView teamId={team.id} players={team.players} isCaptain={isCaptain} isRecruiting={Boolean(team.isRecruiting)} onToggleRecruiting={handleToggleRecruiting} invites={incomingApplications} sentInvites={sentInvites} onAcceptInvite={handleAcceptInvite} onDeclineInvite={handleDeclineInvite} onInvitePlayer={handleInvitePlayer} onCancelInvite={handleCancelInvite} loadingInvites={loadingInvites} teamCode={team.teamCode} />}
-                {activeTab === 'challenges' && <TeamChallengeArenaView teamId={team.id} isCaptain={isCaptain} challenges={challenges} teamOptions={teamOptions} onSendChallenge={handleSendChallenge} onRespondChallenge={handleRespondChallenge} loadingChallenges={loadingChallenges} />}
-                {activeTab === 'settings' && <div className="space-y-8"><div><p className={styles.eyebrow}>04 / Team control</p><h2 className={styles.sectionTitle}>Team settings</h2><p className={styles.sectionSubtitle}>Your identity. Your captain. Your squad.</p></div><TeamLeadershipView team={team} isCaptain={isCaptain} currentUserId={session?.user?.id} onTransferCaptaincy={handleTransferCaptaincy} onLeaveTeam={handleLeaveTeam} /><TeamSettingsView team={team} isCaptain={isCaptain} onUpdateTeamSettings={handleUpdateTeamSettings} /></div>}
+                {activeTab === 'roster' && <TeamRosterView team={team} isCaptain={isCaptain} canManage={canManage} currentUserId={session?.user?.id} onRemovePlayer={handleRemovePlayer} onEditPlayer={handleEditPlayer} onOpenRecruitment={() => setActiveTab('recruitment')} onOpenSettings={() => setActiveTab('settings')} />}
+                {activeTab === 'recruitment' && <TeamRecruitmentView teamId={team.id} players={team.players} isCaptain={canManage} isRecruiting={Boolean(team.isRecruiting)} onToggleRecruiting={handleToggleRecruiting} invites={incomingApplications} sentInvites={sentInvites} onAcceptInvite={handleAcceptInvite} onDeclineInvite={handleDeclineInvite} onInvitePlayer={handleInvitePlayer} onCancelInvite={handleCancelInvite} loadingInvites={loadingInvites} teamCode={team.teamCode} />}
+                {activeTab === 'challenges' && <TeamChallengeArenaView teamId={team.id} isCaptain={canManage} challenges={challenges} teamOptions={teamOptions} onSendChallenge={handleSendChallenge} onRespondChallenge={handleRespondChallenge} loadingChallenges={loadingChallenges} />}
+                {activeTab === 'settings' && <div className="space-y-8"><div><p className={styles.eyebrow}>04 / Team control</p><h2 className={styles.sectionTitle}>Team settings</h2><p className={styles.sectionSubtitle}>Your identity. Your leadership. Your coaching staff.</p></div><TeamLeadershipView team={team} isCaptain={isCaptain} currentUserId={session?.user?.id} onTransferCaptaincy={handleTransferCaptaincy} onUpdateLeadership={handleUpdateLeadership} onLeaveTeam={handleLeaveTeam} onLeaveStaff={handleLeaveStaff} /><TeamSettingsView team={team} isCaptain={isCaptain} onUpdateTeamSettings={handleUpdateTeamSettings} /></div>}
               </motion.div>
             </AnimatePresence>
           </main>

@@ -27,6 +27,12 @@ interface Player {
   mainRole?: string | null;
 }
 
+interface StaffSelection {
+  userId: string;
+  ign: string;
+  photo: string | null;
+}
+
 interface TeamForm {
   teamName: string;
   tag: string;
@@ -36,6 +42,9 @@ interface TeamForm {
   banner: string | null;
   bannerUrl: string | null; // URL from Supabase storage
   players: Player[];
+  viceCaptainId: string | null;
+  coach: StaffSelection | null;
+  assistantCoach: StaffSelection | null;
 }
 
 // ── Regions ────────────────────────────────────────────────
@@ -295,7 +304,7 @@ const UserSearchInput = ({
   existingUserIds?: string[];
 }) => {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<Array<{ id: string; ign: string; photo: string | null; mainRole?: string | null; inTeam?: boolean }>>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -497,6 +506,182 @@ const UserSearchInput = ({
   );
 };
 
+// ── Coaching Staff Search Input ──────────────────────────────
+const StaffSearchInput = ({
+  label,
+  badge,
+  accentColor,
+  value,
+  onChange,
+  rosterUserIds = [],
+  disallowedUserId = null,
+}: {
+  label: string;
+  badge: string;
+  accentColor: string;
+  value: StaffSelection | null;
+  onChange: (v: StaffSelection | null) => void;
+  rosterUserIds?: string[];
+  disallowedUserId?: string | null;
+}) => {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<Array<{ id: string; ign: string; photo: string | null; mainRole?: string | null; inTeam?: boolean }>>([]);
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!query.trim() || value) {
+      setResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/users/available?mode=staff&q=${encodeURIComponent(query.trim())}`);
+        if (res.ok) {
+          const data = await res.json();
+          setResults(data.users || []);
+          setOpen(true);
+        }
+      } catch {
+        // ignore
+      } finally {
+        setLoading(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, value]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  if (value) {
+    return (
+      <div>
+        <p className="text-[#555] text-[9px] tracking-[0.18em] uppercase mb-1.5">{label}</p>
+        <div className="w-full bg-[#0d0d14] border p-2 flex items-center justify-between gap-2" style={{ borderColor: `${accentColor}40` }}>
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+              {value.photo ? (
+                <img src={value.photo} alt={value.ign} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-[10px] font-black" style={{ color: accentColor }}>{value.ign.slice(0, 2).toUpperCase()}</span>
+              )}
+            </div>
+            <div className="min-w-0 flex items-center gap-1.5">
+              <span className="text-white text-xs font-black uppercase truncate">{value.ign}</span>
+              <span className="text-[8px] font-black tracking-widest uppercase px-1.5 py-0.5 border shrink-0" style={{ color: accentColor, borderColor: `${accentColor}40`, background: `${accentColor}15` }}>
+                {badge}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => { onChange(null); setQuery(''); }}
+            className="text-[9px] font-bold text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 px-2 py-1 rounded transition-colors shrink-0"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <p className="text-[#555] text-[9px] tracking-[0.18em] uppercase mb-1.5">{label}</p>
+      <div className="relative">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => { if (results.length > 0) setOpen(true); }}
+          placeholder="Search registered account by IGN (optional)..."
+          className="w-full bg-[#0d0d14] border border-white/[0.1] text-white text-xs font-bold tracking-wide uppercase placeholder-[#444] pl-3 pr-8 py-2.5 outline-none focus:border-amber-500/50 transition-colors"
+        />
+        {loading ? (
+          <Loader2 size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 animate-spin text-amber-400" />
+        ) : query ? (
+          <button
+            type="button"
+            onClick={() => { setQuery(''); setResults([]); setOpen(false); }}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+          >
+            <X size={12} />
+          </button>
+        ) : null}
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="absolute z-50 top-full left-0 right-0 mt-1 bg-[#0d0d14] border border-white/15 shadow-2xl shadow-black/80 max-h-48 overflow-y-auto divide-y divide-white/5"
+          >
+            {results.length === 0 ? (
+              <div className="p-3 text-[10px] text-zinc-400 text-center">
+                No registered account found matching &quot;{query}&quot;.
+              </div>
+            ) : (
+              results.map((u) => {
+                const isOnThisRoster = rosterUserIds.includes(u.id);
+                const isOtherCoachSlot = disallowedUserId === u.id;
+                const blockedByOtherTeam = Boolean(u.inTeam && !isOnThisRoster);
+                const disabled = isOtherCoachSlot || blockedByOtherTeam;
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      onChange({ userId: u.id, ign: u.ign, photo: u.photo || null });
+                      setOpen(false);
+                      setQuery('');
+                    }}
+                    className={`w-full p-2.5 text-left flex items-center justify-between gap-2 transition-colors ${
+                      disabled ? 'opacity-40 cursor-not-allowed bg-black/40' : 'hover:bg-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-6 h-6 rounded bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden text-[9px] font-black text-amber-400">
+                        {u.photo ? (
+                          <img src={u.photo} alt={u.ign} className="w-full h-full object-cover" />
+                        ) : (
+                          u.ign.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <span className="text-white text-xs font-bold truncate">{u.ign}</span>
+                    </div>
+                    <div className="shrink-0">
+                      {isOtherCoachSlot ? (
+                        <span className="text-[8px] font-bold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">Other Staff Slot</span>
+                      ) : blockedByOtherTeam ? (
+                        <span className="text-[8px] font-bold text-zinc-500 bg-zinc-800 px-1.5 py-0.5 rounded">In Team</span>
+                      ) : isOnThisRoster ? (
+                        <span className="text-[8px] font-black text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/30">+ Player-Coach</span>
+                      ) : (
+                        <span className="text-[8px] font-black text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30">+ Assign</span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 // ── Captain role map (MainRole → form Role) ──────────────
 const MAIN_TO_FORM_ROLE: Record<string, Role> = {
   EXP: 'exp', JUNGLE: 'jungle', MID: 'mid', GOLD: 'gold', ROAM: 'roam',
@@ -667,9 +852,14 @@ const LivePreview = ({ form }: { form: TeamForm }) => {
                 </div>
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-white font-bold text-[11px] tracking-wide uppercase truncate">
-                    {hasPLayer ? player.inGameName || '—' : <span className="text-[#222]">Empty</span>}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-white font-bold text-[11px] tracking-wide uppercase truncate">
+                      {hasPLayer ? player.inGameName || '—' : <span className="text-[#222]">Empty</span>}
+                    </p>
+                    {hasPLayer && player.userId && player.userId === form.viceCaptainId && (
+                      <span className="text-[7px] font-black tracking-widest uppercase px-1 py-px border text-sky-300 border-sky-400/30 bg-sky-400/10 shrink-0">VC</span>
+                    )}
+                  </div>
                   <p className="text-[9px] tracking-widest uppercase" style={{ color: role.color }}>
                     {role.label}
                   </p>
@@ -706,6 +896,46 @@ const LivePreview = ({ form }: { form: TeamForm }) => {
                   </div>
                 );
               })}
+            </div>
+          </>
+        )}
+        {/* Coaching Staff */}
+        {(form.coach || form.assistantCoach) && (
+          <>
+            <div className="px-4 py-2 border-t border-white/[0.05]">
+              <p className="text-[#444] text-[8px] tracking-[0.2em] uppercase font-black">Coaching Staff</p>
+            </div>
+            <div className="divide-y divide-white/[0.04]">
+              {form.coach && (
+                <div className="flex items-center gap-3 px-4 py-2">
+                  <div className="w-7 h-7 shrink-0 border border-emerald-500/30 overflow-hidden bg-[#0d0d14]">
+                    {form.coach.photo
+                      ? <img src={form.coach.photo} alt="" className="w-full h-full object-cover" />
+                      : <div className="w-full h-full flex items-center justify-center"><User size={10} className="text-emerald-400" /></div>
+                    }
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white font-bold text-[10px] tracking-wide uppercase truncate">{form.coach.ign}</p>
+                    <p className="text-[8px] tracking-widest uppercase text-emerald-400">Head Coach</p>
+                  </div>
+                  <span className="text-[7px] font-black tracking-widest uppercase px-1.5 py-0.5 border text-emerald-400 border-emerald-500/30">COACH</span>
+                </div>
+              )}
+              {form.assistantCoach && (
+                <div className="flex items-center gap-3 px-4 py-2">
+                  <div className="w-7 h-7 shrink-0 border border-violet-500/30 overflow-hidden bg-[#0d0d14]">
+                    {form.assistantCoach.photo
+                      ? <img src={form.assistantCoach.photo} alt="" className="w-full h-full object-cover" />
+                      : <div className="w-full h-full flex items-center justify-center"><User size={10} className="text-violet-400" /></div>
+                    }
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white font-bold text-[10px] tracking-wide uppercase truncate">{form.assistantCoach.ign}</p>
+                    <p className="text-[8px] tracking-widest uppercase text-violet-400">Assistant Coach</p>
+                  </div>
+                  <span className="text-[7px] font-black tracking-widest uppercase px-1.5 py-0.5 border text-violet-400 border-violet-500/30">ASST</span>
+                </div>
+              )}
             </div>
           </>
         )}
@@ -853,6 +1083,8 @@ const ReviewScreen = ({
                     <p className="text-white font-bold text-xs tracking-wide uppercase truncate">
                       {p.inGameName || <span className="text-red-400">Missing</span>}
                     </p>
+                    {i === 0 && <span className="text-[7px] font-black tracking-widest uppercase px-1 py-px border shrink-0 text-[#e8a000] border-[#e8a000]/40 bg-[#e8a000]/10">CPT</span>}
+                    {p.userId && p.userId === form.viceCaptainId && <span className="text-[7px] font-black tracking-widest uppercase px-1 py-px border shrink-0 text-sky-300 border-sky-400/40 bg-sky-400/10">VC</span>}
                     {isSub && <span className="text-[7px] font-black tracking-widest uppercase px-1 py-px border shrink-0" style={{ color: '#666', borderColor: 'rgba(255,255,255,0.08)' }}>SUB</span>}
                   </div>
                   {role && (
@@ -865,6 +1097,37 @@ const ReviewScreen = ({
             );
           })}
         </div>
+        {(form.coach || form.assistantCoach) && (
+          <div className="border-t border-white/[0.06] divide-y divide-white/[0.04]">
+            <div className="px-4 py-2 bg-white/[0.02]">
+              <p className="text-[#666] text-[8px] font-black tracking-[0.2em] uppercase">Coaching Staff</p>
+            </div>
+            {form.coach && (
+              <div className="flex items-center gap-3 px-4 py-2.5">
+                <div className="w-8 h-8 border border-emerald-500/30 overflow-hidden bg-[#0d0d14] shrink-0">
+                  {form.coach.photo ? <img src={form.coach.photo} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><User size={12} className="text-emerald-400" /></div>}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white font-bold text-xs tracking-wide uppercase truncate">{form.coach.ign}</p>
+                  <p className="text-[9px] tracking-widest uppercase text-emerald-400">Head Coach</p>
+                </div>
+                <CheckCircle size={12} className="text-emerald-400 shrink-0" />
+              </div>
+            )}
+            {form.assistantCoach && (
+              <div className="flex items-center gap-3 px-4 py-2.5">
+                <div className="w-8 h-8 border border-violet-500/30 overflow-hidden bg-[#0d0d14] shrink-0">
+                  {form.assistantCoach.photo ? <img src={form.assistantCoach.photo} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><User size={12} className="text-violet-400" /></div>}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white font-bold text-xs tracking-wide uppercase truncate">{form.assistantCoach.ign}</p>
+                  <p className="text-[9px] tracking-widest uppercase text-violet-400">Assistant Coach</p>
+                </div>
+                <CheckCircle size={12} className="text-violet-400 shrink-0" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="flex gap-2">
@@ -978,6 +1241,9 @@ export default function RegisterTeamPage() {
     banner: null,
     bannerUrl: null,
     players: ROLES.map(() => emptyPlayer()),
+    viceCaptainId: null,
+    coach: null,
+    assistantCoach: null,
   });
 
   // Debounced identity validation for team name and tag availability
@@ -1072,9 +1338,14 @@ export default function RegisterTeamPage() {
 
   const updatePlayer = (index: number, player: Player) => {
     setForm(f => {
+      const prevUserId = f.players[index]?.userId;
       const players = [...f.players];
       players[index] = player;
-      return { ...f, players };
+      const viceCaptainId =
+        prevUserId && f.viceCaptainId === prevUserId && player.userId !== prevUserId
+          ? null
+          : f.viceCaptainId;
+      return { ...f, players, viceCaptainId };
     });
   };
 
@@ -1089,8 +1360,11 @@ export default function RegisterTeamPage() {
   const removePlayer = (index: number) => {
     if (form.players.length <= 5) return;
     setForm(f => {
+      const removed = f.players[index];
       const players = f.players.filter((_, i) => i !== index);
-      return { ...f, players };
+      const viceCaptainId =
+        removed?.userId && f.viceCaptainId === removed.userId ? null : f.viceCaptainId;
+      return { ...f, players, viceCaptainId };
     });
   };
 
@@ -1174,6 +1448,9 @@ export default function RegisterTeamPage() {
           banner: bannerUrl,
           captainPhoto,
           captainRole,
+          viceCaptainId: form.viceCaptainId || undefined,
+          coachId: form.coach?.userId || undefined,
+          assistantCoachId: form.assistantCoach?.userId || undefined,
           players: validPlayers.map(p => ({
             ign: p.inGameName,
             userId: p.userId,
@@ -1529,6 +1806,57 @@ export default function RegisterTeamPage() {
                         <Plus size={12} /> Add Sub Player
                       </motion.button>
                     )}
+
+                    {/* Optional Leadership & Coaching Staff */}
+                    <div className="border border-white/[0.08] bg-[#0c0c12] p-4 mb-5 space-y-4">
+                      <div>
+                        <p className="text-[#e8a000] text-[8px] tracking-[0.25em] uppercase font-black">Optional · Can Be Assigned Later</p>
+                        <h4 className="text-white font-black text-xs tracking-[0.18em] uppercase mt-0.5">Leadership &amp; Coaching Staff</h4>
+                        <p className="text-[#666] text-[10px] tracking-wide mt-1">
+                          Vice Captain &amp; Head Coach can manage lineup, recruitment, and match challenges alongside you.
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-[#555] text-[9px] tracking-[0.18em] uppercase mb-1.5">Vice Captain (From Roster)</p>
+                        <select
+                          value={form.viceCaptainId || ''}
+                          onChange={(e) => setForm(f => ({ ...f, viceCaptainId: e.target.value || null }))}
+                          className="w-full bg-[#0d0d14] border border-white/[0.08] text-white text-xs font-bold tracking-wide uppercase px-3 py-2.5 outline-none focus:border-[#e8a000]/50 transition-colors cursor-pointer"
+                        >
+                          <option value="" className="bg-[#0d0d14] text-zinc-400">None — assign later</option>
+                          {form.players
+                            .slice(1)
+                            .filter(p => p.userId && p.inGameName)
+                            .map((p, idx) => (
+                              <option key={p.id} value={p.userId!} className="bg-[#0d0d14] text-white">
+                                {p.inGameName} {p.role ? `(${p.role.toUpperCase()})` : ''} {idx >= 4 ? '· SUB' : ''}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <StaffSearchInput
+                          label="Head Coach"
+                          badge="COACH"
+                          accentColor="#10b981"
+                          value={form.coach}
+                          onChange={(coach) => setForm(f => ({ ...f, coach }))}
+                          rosterUserIds={form.players.map(p => p.userId).filter(Boolean) as string[]}
+                          disallowedUserId={form.assistantCoach?.userId || null}
+                        />
+                        <StaffSearchInput
+                          label="Assistant Coach"
+                          badge="ASST COACH"
+                          accentColor="#a855f7"
+                          value={form.assistantCoach}
+                          onChange={(assistantCoach) => setForm(f => ({ ...f, assistantCoach }))}
+                          rosterUserIds={form.players.map(p => p.userId).filter(Boolean) as string[]}
+                          disallowedUserId={form.coach?.userId || null}
+                        />
+                      </div>
+                    </div>
 
                     <div className="flex gap-2">
                       <motion.button
