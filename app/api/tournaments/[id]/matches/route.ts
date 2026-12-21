@@ -43,6 +43,11 @@ export async function GET(
                 name: true,
                 tag: true,
                 logo: true,
+                registrations: {
+                  where: { tournamentId: id },
+                  select: { seed: true, isEliminated: true },
+                  take: 1,
+                },
               },
             },
             teamB: {
@@ -51,6 +56,11 @@ export async function GET(
                 name: true,
                 tag: true,
                 logo: true,
+                registrations: {
+                  where: { tournamentId: id },
+                  select: { seed: true, isEliminated: true },
+                  take: 1,
+                },
               },
             },
             winner: {
@@ -260,7 +270,7 @@ export async function POST(
           userId: teamB.captainId,
           type: "MATCH_SCHEDULED",
           title: "Match Scheduled",
-          message: `Your match against ${match.teamA.name} is scheduled for ${scheduled.toLocaleString()}`,
+          message: `Your match against ${match.teamA?.name || "TBD"} is scheduled for ${scheduled.toLocaleString()}`,
           linkUrl: `/matches/${match.id}`,
         },
       });

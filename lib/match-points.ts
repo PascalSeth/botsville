@@ -2,7 +2,7 @@ export type PointSystem = "STANDARD" | "MLBB_WEIGHTED";
 
 export type ScoringMatch = {
   status: string;
-  teamAId: string;
+  teamAId: string | null;
   teamBId: string | null;
   winnerId: string | null;
   forfeitedById: string | null;
@@ -46,6 +46,7 @@ export function calculateMatchPoints(match: ScoringMatch, now = new Date()) {
     !!match.scheduledTime &&
     match.scheduledTime <= now;
   if (!completed && !dueBye) return result;
+  if (!match.teamAId) return result;
   if (!match.teamBId) return { ...result, pointsA: 3, winsA: 1 };
   const forfeit = match.status === "FORFEITED";
   const winner =

@@ -471,7 +471,9 @@ export async function POST(
 
       // ─── Notify both captains ────────────────────────────
       const [teamA, teamB] = await Promise.all([
-        tx.team.findUnique({ where: { id: match.teamAId }, select: { captainId: true, name: true } }),
+        match.teamAId
+          ? tx.team.findUnique({ where: { id: match.teamAId }, select: { captainId: true, name: true } })
+          : Promise.resolve(null),
         match.teamBId 
           ? tx.team.findUnique({ where: { id: match.teamBId }, select: { captainId: true, name: true } })
           : Promise.resolve(null),
@@ -710,6 +712,9 @@ export async function PUT(
     }
 
     const oldWinnerId = match.winner?.id ?? match.teamAId; // fallback if winner is null
+    if (!oldWinnerId) {
+      return apiError("Match does not have an assigned team yet");
+    }
     const oldLoserId = oldWinnerId === match.teamAId ? match.teamBId : match.teamAId;
     const oldWasForfeited = match.status === MatchStatus.FORFEITED;
     

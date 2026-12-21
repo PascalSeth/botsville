@@ -74,7 +74,7 @@ export async function POST(
       // Use the side recorded for this game, even if a player later transfers teams.
       const teamWinCounts: Record<string, number> = {};
       for (const p of perfs) {
-        const tid = p.side === 'BLUE' ? match.teamA.id : match.teamB?.id;
+        const tid = p.side === 'BLUE' ? match.teamA?.id : match.teamB?.id;
         if (p.won && tid) {
           teamWinCounts[tid] = (teamWinCounts[tid] || 0) + 1;
         }
@@ -127,7 +127,9 @@ export async function POST(
 
     // Update Team & Group Standings (Tournament + Season) - IDEMPOTENT
     if (seasonId) {
-      await recalculateTeamSeasonStandings(match.teamA.id, seasonId);
+      if (match.teamA?.id) {
+        await recalculateTeamSeasonStandings(match.teamA.id, seasonId);
+      }
       if (match.teamB?.id) {
         await recalculateTeamSeasonStandings(match.teamB.id, seasonId);
       }

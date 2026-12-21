@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Dialog } from 'radix-ui';
 import { Activity, ArrowDownRight, ArrowRight, CalendarDays, Check, CheckCircle2, ChevronLeft, CircleAlert, Clock3, ExternalLink, Layers3, Loader2, Plus, RefreshCw, Search, Shield, Swords, Trophy, UserRoundCheck, Users, X } from 'lucide-react';
 import { dashboardFetch } from '../../lib/api';
+import { DoubleElimBracket, type DoubleElimMatch } from '@/app/components/sections/DoubleElimBracket';
 import FixturePlanner from './FixturePlanner';
 import TournamentArtwork from './TournamentArtwork';
 import TeamLogo from '../TeamLogo';
 import styles from './tournament-detail.module.css';
 
-type Team = { id: string; name: string; tag: string; logo: string | null; region?: string; captain?: { id: string; ign: string } | null };
+type Team = { id: string; name: string; tag: string; logo: string | null; region?: string; captain?: { id: string; ign: string } | null; registrations?: { seed?: number | null }[] };
 type Registration = { id: string; teamId: string; status: 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN' | 'FORFEITED' | 'DISQUALIFIED'; seed?: number | null; registeredAt: string; team?: Team | null };
-type Match = { id: string; stage: string | null; round: number | null; playDay?: number | null; lobby?: string | null; status: string; scoreA: number; scoreB: number; scheduledTime: string; bracketType: string | null; bestOf: number; winnerId: string | null; teamA: Team | null; teamB: Team | null; winner?: Team | null };
+type Match = { id: string; stage: string | null; round: number | null; playDay?: number | null; lobby?: string | null; status: string; scoreA: number; scoreB: number; scheduledTime: string; bracketType: string | null; bracketPosition?: number | null; bestOf: number; winnerId: string | null; teamA: Team | null; teamB: Team | null; winner?: Team | null };
 type Standing = { id: string; groupName: string; rank: number; wins: number; losses: number; draws?: number; groupPoints: number; gameWins?: number; gameLosses?: number; team: Team };
 type Tournament = { id: string; name: string; subtitle: string | null; status: string; format: string; date?: string | null; slots?: number | null; filled?: number | null; banner?: string | null; heroImage?: string | null; prizePool?: string | null; numGroups?: number | null; teamsPerGroup?: number | null; matchesPerTeam?: number | null; matchesPerDay?: number | null; defaultBestOf?: number; pointSystem?: string | null; season?: { id: string; name: string }; groups?: { id: string; name: string; teams: { team: Team }[] }[]; stages?: { id: string; name: string; order: number; stageType: string; status: string; defaultBestOf: number }[] };
 type AvailableTeam = Team & { _count?: { players: number } };
@@ -27,6 +28,7 @@ const TAGS: Record<Section, string> = { BRACKET: 'Draw & stages', MATCHES: 'Fixt
 
 export default function TournamentWorkspace() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [matches, setMatches] = useState<Match[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
@@ -180,7 +182,37 @@ export default function TournamentWorkspace() {
       {usesGroupDraft ? <FixturePlanner tournamentId={tournament.id} format={tournament.format} teamVersion={approved.map(reg => reg.teamId).sort().join(',')} onPublished={() => { void loadData(); }} /> : <>
         <div className={styles.sectionHeading}><div><span className={styles.kicker}>Competition view</span><h2>{matches.length ? 'The road to the final' : 'Your tournament draw'}</h2><p>{matches.length ? `${groupMatches.length} group fixtures and ${playoffMatches.length} knockout fixtures.` : 'Review the competition structure and registered teams.'}</p></div>{tournament.format === 'GROUP_STAGE' && groupMatches.length > 0 && playoffMatches.length === 0 && <button className={styles.primary} type="button" disabled={busy === 'playoffs'} onClick={() => void generatePlayoffs()}>{busy === 'playoffs' ? <Loader2 size={14} className={styles.spin} /> : <Trophy size={14} />} Advance qualifiers</button>}</div>
         {tournament.groups?.length ? <div className={styles.publishedGroups}>{tournament.groups.map((group, index) => <section className={styles.groupCard} key={group.id}><header><span className={styles.groupLetter}>{String.fromCharCode(65 + index)}</span><h3>{group.name}</h3><small>{group.teams.length} teams</small></header><div>{group.teams.map((entry, rank) => <div className={styles.publishedTeam} key={entry.team.id}><span className={styles.seed}>{String(rank + 1).padStart(2, '0')}</span><TeamLogo team={entry.team} size={35} /><strong>{entry.team.name}</strong><small>{entry.team.tag}</small></div>)}</div></section>)}</div> : matches.length === 0 ? <div className={styles.featureEmpty}><div className={styles.emptyArtwork}><Trophy size={30} /></div><div><span className={styles.kicker}>{formatName}</span><h3>Build the opening round</h3><p>{approved.length < 2 ? `Add ${2 - approved.length} more approved team${approved.length === 1 ? '' : 's'} to start.` : 'No fixtures have been published for this format yet. Add teams, then create fixtures from the match workspace.'}</p><button className={styles.button} type="button" onClick={() => changeSection(approved.length < 2 ? 'REGISTRATIONS' : 'MATCHES')}>{approved.length < 2 ? 'Review team list' : 'Open fixtures'} <ArrowRight size={14} /></button></div></div> : null}
-        {playoffMatches.length > 0 && <section className={styles.bracketSection}><div className={styles.panelTitle}><div><h3>Knockout bracket</h3><p>Each match opens the full referee and result workspace.</p></div><span className={styles.sectionCount}>{playoffMatches.length} fixtures</span></div><div className={styles.bracketColumns}>{[...new Set(playoffMatches.map(match => match.round ?? 1))].sort((a, b) => a - b).map(round => <div className={styles.bracketRound} key={round}><span>Round {round}</span>{playoffMatches.filter(match => (match.round ?? 1) === round).map(match => <MatchCard key={match.id} match={match} />)}</div>)}</div></section>}
+        {playoffMatches.length > 0 && (
+          playoffMatches.some(m => m.bracketType === 'LOSER_BRACKET') && playoffMatches.some(m => m.bracketType === 'WINNER_BRACKET') ? (
+            <section className={styles.bracketSection}>
+              <DoubleElimBracket
+                title={`${tournament.name}${tournament.subtitle ? `: ${tournament.subtitle}` : ''}`}
+                subtitle={`${playoffMatches.length} knockout fixtures`}
+                canExport
+                matches={playoffMatches.map((m): DoubleElimMatch => ({
+                  id: m.id,
+                  scheduledAt: m.scheduledTime,
+                  time: new Date(m.scheduledTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Accra' }),
+                  status: (['LIVE', 'UPCOMING', 'COMPLETED', 'FORFEITED', 'DISPUTED', 'RESTING'].includes(m.status) ? m.status : 'UPCOMING') as DoubleElimMatch['status'],
+                  scoreA: m.scoreA,
+                  scoreB: m.scoreB,
+                  winnerId: m.winnerId,
+                  stage: m.stage || 'Playoffs',
+                  bestOf: m.bestOf,
+                  round: m.round,
+                  playDay: m.playDay,
+                  bracketType: m.bracketType,
+                  bracketPosition: m.bracketPosition,
+                  teamA: m.teamA ? { id: m.teamA.id, name: m.teamA.name, tag: m.teamA.tag, logo: m.teamA.logo, seed: m.teamA.registrations?.[0]?.seed ?? null } : null,
+                  teamB: m.teamB ? { id: m.teamB.id, name: m.teamB.name, tag: m.teamB.tag, logo: m.teamB.logo, seed: m.teamB.registrations?.[0]?.seed ?? null } : null,
+                }))}
+                onSelectMatch={(bm) => router.push(`/matches/${bm.id}`)}
+              />
+            </section>
+          ) : (
+            <section className={styles.bracketSection}><div className={styles.panelTitle}><div><h3>Knockout bracket</h3><p>Each match opens the full referee and result workspace.</p></div><span className={styles.sectionCount}>{playoffMatches.length} fixtures</span></div><div className={styles.bracketColumns}>{[...new Set(playoffMatches.map(match => match.round ?? 1))].sort((a, b) => a - b).map(round => <div className={styles.bracketRound} key={round}><span>Round {round}</span>{playoffMatches.filter(match => (match.round ?? 1) === round).map(match => <MatchCard key={match.id} match={match} />)}</div>)}</div></section>
+          )
+        )}
         {matches.length > 0 && <section className={styles.bracketSection}><div className={styles.panelTitle}><div><h3>Latest fixtures</h3><p>Group stage and round-robin schedule</p></div><button className={styles.textButton} onClick={() => changeSection('MATCHES')}>All fixtures <ArrowRight size={13} /></button></div><div className={styles.fixtureGrid}>{groupMatches.slice(0, 6).map(match => <MatchCard key={match.id} match={match} />)}</div></section>}
         {tournament.format === 'GROUP_STAGE' && groupMatches.length > 0 && playoffMatches.length === 0 && <div className={styles.nextStage}><div><span className={styles.kicker}>Qualification</span><strong>Playoffs unlock after every group result is final</strong><p>The draw settings decide how many teams advance from each group.</p></div><Shield size={20} /></div>}
       </>}

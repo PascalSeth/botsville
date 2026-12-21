@@ -81,6 +81,8 @@ export async function POST(request: NextRequest, context: Context) {
         await tx.$queryRaw`SELECT id FROM matches WHERE id = ${id} FOR UPDATE`;
         const match = await tx.match.findUnique({ where: { id } });
         if (!match) throw new MatchStatsError("Match not found.", 404);
+        if (!match.teamAId) throw new MatchStatsError("Match teams are not determined yet.", 400);
+        const matchWithTeamA = { ...match, teamAId: match.teamAId };
         if (
           body.expectedUpdatedAt &&
           body.expectedUpdatedAt !== match.updatedAt.toISOString()
@@ -91,7 +93,7 @@ export async function POST(request: NextRequest, context: Context) {
           );
         const rows = validatePerformances(
           body.performances,
-          match,
+          matchWithTeamA,
           body.winnerId,
         );
         const previous = await tx.matchPerformance.findMany({
@@ -101,7 +103,7 @@ export async function POST(request: NextRequest, context: Context) {
           },
           select: { playerId: true },
         });
-        const saved = await savePerformances(tx, match, rows);
+        const saved = await savePerformances(tx, matchWithTeamA, rows);
         await tx.adminAuditLog.create({
           data: {
             actorId: user.id,

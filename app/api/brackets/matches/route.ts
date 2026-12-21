@@ -118,8 +118,24 @@ export async function GET(req: NextRequest) {
         { bracketPosition: 'asc' },
       ],
       include: {
-        teamA: true,
-        teamB: true,
+        teamA: {
+          include: {
+            registrations: {
+              where: { tournamentId },
+              select: { seed: true },
+              take: 1,
+            },
+          },
+        },
+        teamB: {
+          include: {
+            registrations: {
+              where: { tournamentId },
+              select: { seed: true },
+              take: 1,
+            },
+          },
+        },
       },
     });
 
@@ -132,17 +148,22 @@ export async function GET(req: NextRequest) {
         name: m.teamA.name,
         tag: m.teamA.tag,
         logo: m.teamA.logo,
+        seed: m.teamA.registrations?.[0]?.seed ?? null,
       } : null,
       teamB: m.teamB ? {
         id: m.teamB.id,
         name: m.teamB.name,
         tag: m.teamB.tag,
         logo: m.teamB.logo,
+        seed: m.teamB.registrations?.[0]?.seed ?? null,
       } : null,
       scoreA: m.scoreA,
       scoreB: m.scoreB,
       winnerId: m.winnerId,
       status: m.status,
+      bestOf: m.bestOf,
+      stage: m.stage,
+      playDay: m.playDay,
       scheduledTime: m.scheduledTime?.toISOString() || new Date().toISOString(),
       bracketType: m.bracketType,
       bracketPosition: m.bracketPosition,

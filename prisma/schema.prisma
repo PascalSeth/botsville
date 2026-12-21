@@ -850,7 +850,7 @@ model Match {
   id            String       @id @default(uuid())
   tournamentId  String
   refereeId     String?      // assigned referee userId
-  teamAId       String
+  teamAId       String?
   teamBId       String?
   scheduledTime DateTime
   status        MatchStatus  @default(UPCOMING)
@@ -890,7 +890,7 @@ model Match {
   stageRef      TournamentStage? @relation(fields: [stageId], references: [id])
   roundRef      Round?           @relation(fields: [roundId], references: [id])
   tournament     Tournament       @relation(fields: [tournamentId], references: [id])
-  teamA          Team             @relation("TeamA", fields: [teamAId], references: [id])
+  teamA          Team?            @relation("TeamA", fields: [teamAId], references: [id])
   teamB          Team?            @relation("TeamB", fields: [teamBId], references: [id])
   winner         Team?            @relation("Winner", fields: [winnerId], references: [id])
   nextMatch      Match?           @relation("MatchProgression", fields: [nextMatchId], references: [id])

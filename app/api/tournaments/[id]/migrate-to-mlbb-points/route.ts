@@ -125,7 +125,7 @@ export async function POST(
 
         completedMatches.push(match);
 
-        const teamA = teamStatsMap[match.teamAId];
+        const teamA = match.teamAId ? teamStatsMap[match.teamAId] : null;
         const teamB = match.teamBId ? teamStatsMap[match.teamBId] : null;
 
         if (!teamA || !teamB) continue;

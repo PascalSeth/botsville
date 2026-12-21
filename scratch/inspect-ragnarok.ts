@@ -20,7 +20,7 @@ async function main() {
     if (!tournament) continue;
     writeFileSync(`scratch/ragnarok-${target.id}.json`, JSON.stringify(tournament, null, 2));
     const { matches } = tournament;
-    console.log(JSON.stringify({ name: tournament.name, date: tournament.date, results: matches.filter(m => m.status !== 'UPCOMING' || m.scoreA || m.scoreB).map(m => ({ id: m.id, a: m.teamA.name, b: m.teamB?.name, at: m.scheduledTime, status: m.status, score: `${m.scoreA}-${m.scoreB}`, finalized: m.statsFinalized, round: m.round, lobby: m.lobby, day: m.playDay })) }, null, 2));
+    console.log(JSON.stringify({ name: tournament.name, date: tournament.date, results: matches.filter(m => m.status !== 'UPCOMING' || m.scoreA || m.scoreB).map(m => ({ id: m.id, a: m.teamA?.name ?? 'TBD', b: m.teamB?.name ?? 'TBD', at: m.scheduledTime, status: m.status, score: `${m.scoreA}-${m.scoreB}`, finalized: m.statsFinalized, round: m.round, lobby: m.lobby, day: m.playDay })) }, null, 2));
   }
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; }).finally(() => prisma.$disconnect());

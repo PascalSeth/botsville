@@ -90,7 +90,7 @@ export function buildGroupStandings(
               match.stageRef.stageType,
             )
           : ["GROUP_STAGE", "ROUND_ROBIN", "SWISS"].includes(format)));
-    if (!groupStage) continue;
+    if (!groupStage || !match.teamAId) continue;
     const a = byTeam.get(match.teamAId);
     const b = match.teamBId ? byTeam.get(match.teamBId) : undefined;
     if (!a || (match.teamBId && (!b || a.groupName !== b.groupName))) continue;

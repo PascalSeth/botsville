@@ -48,7 +48,7 @@ export async function POST(
     }
 
     // Check if user is captain of one of the teams
-    const isCaptain = match.teamA.captainId === user.id || match.teamB?.captainId === user.id;
+    const isCaptain = match.teamA?.captainId === user.id || match.teamB?.captainId === user.id;
     if (!isCaptain) {
       return apiError("Only team captains can raise disputes", 403);
     }
@@ -200,7 +200,7 @@ export async function PUT(
     });
 
     // Notify both captains
-    if (match.teamA.captainId) {
+    if (match.teamA?.captainId) {
       await prisma.notification.create({
         data: {
           userId: match.teamA.captainId,

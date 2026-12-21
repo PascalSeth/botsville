@@ -130,7 +130,7 @@ export async function PUT(
 
     // Check permissions
     const isReferee = user.role === AdminRoleType.REFEREE || user.role === AdminRoleType.COMMENTATOR || user.role === AdminRoleType.TOURNAMENT_ADMIN || user.role === AdminRoleType.SUPER_ADMIN;
-    const isCaptain = match.teamA.captainId === user.id || match.teamB?.captainId === user.id;
+    const isCaptain = match.teamA?.captainId === user.id || match.teamB?.captainId === user.id;
 
     if (!isReferee && !isCaptain) {
       return apiError("Only referees and team captains can update matches", 403);
@@ -210,17 +210,21 @@ export async function PUT(
       if (matchWithTournament?.tournament?.seasonId) {
         const seasonId = matchWithTournament.tournament.seasonId;
         // Recalculate standings for both teams (Idempotent)
-        await recalculateTeamSeasonStandings(matchWithTournament.teamAId, seasonId);
+        if (matchWithTournament.teamAId) {
+          await recalculateTeamSeasonStandings(matchWithTournament.teamAId, seasonId);
+        }
         if (matchWithTournament.teamBId) {
           await recalculateTeamSeasonStandings(matchWithTournament.teamBId, seasonId);
         }
       }
 
       const [teamA, teamB] = await Promise.all([
-        prisma.team.findUnique({
-          where: { id: match.teamAId },
-          select: { captainId: true },
-        }),
+        match.teamAId
+          ? prisma.team.findUnique({
+              where: { id: match.teamAId },
+              select: { captainId: true },
+            })
+          : Promise.resolve(null),
         match.teamBId 
           ? prisma.team.findUnique({
               where: { id: match.teamBId },

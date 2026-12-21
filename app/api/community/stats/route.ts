@@ -93,8 +93,8 @@ export async function GET(request: NextRequest) {
             : null,
           upcomingMatch: upcomingMatch
             ? {
-                teamA: upcomingMatch.teamA.name || upcomingMatch.teamA.tag,
-                teamB: upcomingMatch.teamB ? (upcomingMatch.teamB.name || upcomingMatch.teamB.tag) : "RESTING",
+                teamA: upcomingMatch.teamA ? (upcomingMatch.teamA.name || upcomingMatch.teamA.tag) : "TBD",
+                teamB: upcomingMatch.teamB ? (upcomingMatch.teamB.name || upcomingMatch.teamB.tag) : "TBD",
                 scheduledTime: upcomingMatch.scheduledTime,
               }
             : null,

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Users } from 'lucide-react';
+import { DoubleElimBracket, type DoubleElimMatch } from './DoubleElimBracket';
 
 /* ────────────────────────────────────────────────────────── */
 /*  Types                                                     */
@@ -30,6 +31,9 @@ type BracketMatch = {
   bracketType: BracketType;
   bracketPosition: number;
   round: number;
+  bestOf?: number;
+  stage?: string | null;
+  playDay?: number | null;
   nextMatchId: string | null;
   loserNextId: string | null;
 };
@@ -340,6 +344,13 @@ export const BracketVisualization = ({
   isLoading = false,
 }: BracketVisualizationProps) => {
   const branches = useMemo(() => organizeBracket(matches), [matches]);
+  const doubleElimMatches = useMemo(
+    () => matches.filter(m => ['WINNER_BRACKET', 'LOSER_BRACKET', 'GRAND_FINAL', 'BRACKET_RESET'].includes(m.bracketType)),
+    [matches]
+  );
+  const isDoubleElim =
+    doubleElimMatches.some(m => m.bracketType === 'LOSER_BRACKET') &&
+    doubleElimMatches.some(m => m.bracketType === 'WINNER_BRACKET');
 
   if (isLoading) {
     return (
@@ -356,6 +367,29 @@ export const BracketVisualization = ({
         <p className="text-white/50 text-sm">No bracket data available</p>
       </div>
     );
+  }
+
+  if (isDoubleElim) {
+    const mapped: DoubleElimMatch[] = doubleElimMatches.map(m => ({
+      id: m.id,
+      scheduledAt: m.scheduledTime,
+      time: new Date(m.scheduledTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Accra' }),
+      status: m.status,
+      scoreA: m.scoreA,
+      scoreB: m.scoreB,
+      winnerId: m.winnerId,
+      stage: m.stage || 'Playoffs',
+      bestOf: m.bestOf,
+      round: m.round,
+      playDay: m.playDay,
+      bracketType: m.bracketType,
+      bracketPosition: m.bracketPosition,
+      nextMatchId: m.nextMatchId,
+      loserNextId: m.loserNextId,
+      teamA: m.teamA,
+      teamB: m.teamB,
+    }));
+    return <DoubleElimBracket title={tournamentName} matches={mapped} />;
   }
 
   return (
